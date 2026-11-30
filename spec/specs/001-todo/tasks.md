@@ -68,7 +68,7 @@
   - **AC-uri acoperite:** `AC8`, `AC10`
   - **Metoda de verificare:** Rulează `npm test` și `npx tsc --noEmit` (zero erori).
 
-- [ ] **T011 – Configurare layout, metadate și stiluri în limba română**
+- [x] **T011 – Configurare layout, metadate și stiluri în limba română**
   - **Descriere:** Actualizează `app/layout.tsx` cu `lang="ro"` și metadate în română cu diacritice, și configurează stilurile de bază și clasele vizuale în `app/globals.css` și `app/page.module.css` (inclusiv diferențiere accesibilă pentru sarcinile depășite, nu doar prin culoare, și stiluri pentru editare/confirmare inline).
   - **Fișiere atinse:** `app/layout.tsx`, `app/globals.css`, `app/page.module.css`
   - **AC-uri acoperite:** `AC8`, `AC11`
