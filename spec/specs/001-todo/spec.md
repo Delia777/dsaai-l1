@@ -112,7 +112,19 @@ Aplicația oferă o listă personală de sarcini (To-do) cu interfață exclusiv
 ## 6. Întrebări deschise
 
 1. **Departajarea la egalitate completă în sortare:** Dacă două sarcini au aceeași stare de finalizare, același termen (sau ambele nu au termen) și aceeași prioritate, în ce ordine ar trebui afișate (ex. cele create mai recent primele, ordinea în care au fost create sau ordonate alfabetic după titlu)?
+La aceeași stare, același termen și aceeași prioritate, sarcinile se ordonează alfabetic după titlu, de la A la Z.
 2. **Validarea limitei de 120 de caractere și spațiile la capete:** Limita de 120 de caractere se aplică după eliminarea spațiilor albe de la început și sfârșit (`trim`) sau pe șirul brut introdus? De asemenea, preferați blocarea introducerii la 120 de caractere în câmp (cu contor vizual) sau afișarea unui mesaj de eroare la trimiterea formularului (sau ambele)?
+Eliminăm spațiile de la capete, apoi acceptăm 1–120 de caractere. Peste 120, afișăm o eroare la salvare și nu salvăm sarcina.
 3. **Recuperarea parțială a datelor invalide din `localStorage`:** Dacă în `localStorage` există un tablou JSON în care unele sarcini sunt valide și un element este corupt, păstrăm sarcinile valide și îl ignorăm doar pe cel corupt, sau resetăm întreaga listă?
+Păstrăm sarcinile valide și ignorăm doar elementele corupte.
 4. **Interacțiunea simultană (editare și ștergere) și comportamentul la schimbarea filtrului:** Putem edita sau afișa confirmarea de ștergere doar pentru o singură sarcină la un moment dat (deschiderea alteia o închide pe precedenta)? Dacă o sarcină este editată/finalizată și nu mai corespunde filtrului curent (ex. devine finalizată în timp ce filtrul este `Active`), este suficient să dispară imediat din lista filtrată curentă?
+O singură editare sau confirmare de ștergere deschisă la un moment dat. Deschiderea alteia o închide pe precedenta, fără să salveze modificările netrimise.
+Dacă finalizezi o sarcină în filtrul Active, aceasta dispare imediat de acolo și apare la Finalizate.
 5. **Trecerea peste ora `00:00` cu pagina deschisă:** Este suficient ca data de azi să fie recalculată la montarea paginii și la revenirea în fereastră (`focus`/`visibilitychange`), sau este necesar și un timer activ pentru actualizare automată exact la `00:00` dacă fila rămâne deschisă peste noapte?
+ Actualizează automat data locală și starea sarcinilor depășite
+la schimbarea zilei, fără reîncărcarea paginii. Reverifică data
+și când utilizatorul revine în filă.
+
+Data locală și starea sarcinilor depășite se actualizează automat
+la schimbarea zilei, fără reîncărcarea paginii, și se reverifică
+atunci când utilizatorul revine în filă.
