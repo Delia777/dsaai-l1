@@ -335,3 +335,21 @@ export function stergeSarcina(
 ): Sarcina[] {
   return sarcini.filter((sarcina) => sarcina.id !== id);
 }
+
+function neimplementat(numeFunctie: string): never {
+  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
+}
+
+/** Interpretează JSON-ul din localStorage: returnează [] la format global invalid și păstrează doar elementele valide la corupere parțială. */
+export function parseazaSarciniDinStorage(jsonBrut: string | null): Sarcina[] {
+  void jsonBrut;
+  return neimplementat("parseazaSarciniDinStorage");
+}
+
+/** Serializează lista de sarcini pentru salvarea în localStorage. */
+export function serializeazaSarciniPentruStorage(
+  sarcini: readonly Sarcina[],
+): string {
+  void sarcini;
+  return neimplementat("serializeazaSarciniPentruStorage");
+}

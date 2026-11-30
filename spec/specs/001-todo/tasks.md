@@ -46,7 +46,7 @@
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC4`, `AC5`, `AC6`, `AC7`, `AC9`
   - **Metoda de verificare:** Rulează `npm test` — **toate testele din `lib/sarcini.test.ts` (inclusiv T006) trebuie să treacă**.
 
-- [ ] **T008 – Scriere teste pentru serializarea și parsarea sigură a `localStorage` (pas roșu)**
+- [x] **T008 – Scriere teste pentru serializarea și parsarea sigură a `localStorage` (pas roșu)**
   - **Descriere:** Adaugă în `lib/sarcini.ts` semnăturile neimplementate pentru `parseazaSarciniDinStorage` și `serializeazaSarciniPentruStorage`, apoi adaugă în `lib/sarcini.test.ts` testele unitare pentru: `null`, șir gol, JSON malformat (`"{corupt"`), tip global neașteptat (obiect/număr/boolean), tablou parțial corupt (păstrează elementele valide și le ignoră pe cele fără `id`, cu `titlu` gol după `trim` ori `>120` caractere, `prioritate` invalidă, `termen` imposibil `2026-02-30`, `finalizata` non-boolean) și ciclu complet serializare → parsare.
   - **Fișiere atinse:** `lib/sarcini.ts`, `lib/sarcini.test.ts`
   - **AC-uri acoperite:** `AC10`

@@ -12,6 +12,8 @@ import {
   esteSarcinaDepasita,
   filtreazaSarcini,
   formateazaDataLocala,
+  parseazaSarciniDinStorage,
+  serializeazaSarciniPentruStorage,
   sorteazaSarcini,
   stergeSarcina,
   valideazaDateSarcina,
@@ -654,5 +656,189 @@ describe("creeazaSarcina, adaugaSarcina, editeazaSarcina, comutaFinalizareSarcin
     const idInexistent = stergeSarcina(cuDoua, "lipsa");
     expect(idInexistent).not.toBe(cuDoua);
     expect(idInexistent).toEqual(cuDoua);
+  });
+});
+
+describe("parseazaSarciniDinStorage și serializeazaSarciniPentruStorage", () => {
+  it("returnează listă goală pentru date lipsă, JSON invalid sau valori care nu sunt liste", () => {
+    expect(parseazaSarciniDinStorage(null)).toEqual([]);
+    expect(parseazaSarciniDinStorage("")).toEqual([]);
+    expect(parseazaSarciniDinStorage("   ")).toEqual([]);
+    expect(parseazaSarciniDinStorage("{corupt")).toEqual([]);
+    expect(parseazaSarciniDinStorage("{}")).toEqual([]);
+    expect(parseazaSarciniDinStorage("123")).toEqual([]);
+    expect(parseazaSarciniDinStorage("true")).toEqual([]);
+    expect(parseazaSarciniDinStorage('"text"')).toEqual([]);
+    expect(parseazaSarciniDinStorage("null")).toEqual([]);
+  });
+
+  it("returnează listă goală pentru o listă JSON goală", () => {
+    expect(parseazaSarciniDinStorage("[]")).toEqual([]);
+  });
+
+  it("păstrează doar elementele valide și verifică tipurile câmpurilor, inclusiv prioritatea", () => {
+    const titlu120 = "a".repeat(120);
+    const jsonPartialCorupt = JSON.stringify([
+      null,
+      42,
+      "șir",
+      [],
+      {
+        id: "valid-1",
+        titlu: "  Sarcină validă cu diacritice șțâîă  ",
+        prioritate: "mare",
+        termen: "2026-12-10",
+        finalizata: false,
+      },
+      {
+        id: "valid-2",
+        titlu: titlu120,
+        prioritate: "mica",
+        termen: null,
+        finalizata: true,
+      },
+      // id invalid
+      {
+        id: 123,
+        titlu: "Id numeric",
+        prioritate: "medie",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "   ",
+        titlu: "Id gol",
+        prioritate: "medie",
+        termen: null,
+        finalizata: false,
+      },
+      // titlu invalid
+      {
+        id: "titlu-non-string",
+        titlu: 999,
+        prioritate: "medie",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "titlu-gol",
+        titlu: "   ",
+        prioritate: "medie",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "titlu-121",
+        titlu: "b".repeat(121),
+        prioritate: "medie",
+        termen: null,
+        finalizata: false,
+      },
+      // prioritate invalidă
+      {
+        id: "prio-necunoscuta",
+        titlu: "Prioritate greșită",
+        prioritate: "urgent",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "prio-cu-diacritica",
+        titlu: "Prioritate neacceptată",
+        prioritate: "mică",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "prio-numar",
+        titlu: "Prioritate numerică",
+        prioritate: 1,
+        termen: null,
+        finalizata: false,
+      },
+      // termen invalid
+      {
+        id: "termen-imposibil",
+        titlu: "Dată imposibilă",
+        prioritate: "medie",
+        termen: "2026-02-30",
+        finalizata: false,
+      },
+      {
+        id: "termen-numar",
+        titlu: "Termen numeric",
+        prioritate: "medie",
+        termen: 20261201,
+        finalizata: false,
+      },
+      {
+        id: "termen-format-gresit",
+        titlu: "Format greșit",
+        prioritate: "medie",
+        termen: "30-11-2026",
+        finalizata: false,
+      },
+      // finalizata non-boolean
+      {
+        id: "fin-string",
+        titlu: "Finalizată string",
+        prioritate: "medie",
+        termen: null,
+        finalizata: "true",
+      },
+      {
+        id: "fin-lipsa",
+        titlu: "Finalizată lipsă",
+        prioritate: "medie",
+        termen: null,
+      },
+    ]);
+
+    expect(parseazaSarciniDinStorage(jsonPartialCorupt)).toEqual([
+      {
+        id: "valid-1",
+        titlu: "Sarcină validă cu diacritice șțâîă",
+        prioritate: "mare",
+        termen: "2026-12-10",
+        finalizata: false,
+      },
+      {
+        id: "valid-2",
+        titlu: titlu120,
+        prioritate: "mica",
+        termen: null,
+        finalizata: true,
+      },
+    ]);
+  });
+
+  it("serializează și reparsează lista păstrând toate datele fără a muta intrarea", () => {
+    const sarcini: readonly Sarcina[] = Object.freeze([
+      Object.freeze({
+        id: "s-1",
+        titlu: '<script>alert("xss")</script> ăâîșț',
+        prioritate: "mare",
+        termen: "2026-12-01",
+        finalizata: false,
+      }),
+      Object.freeze({
+        id: "s-2",
+        titlu: "Plată întreținere",
+        prioritate: "medie",
+        termen: null,
+        finalizata: true,
+      }),
+      Object.freeze({
+        id: "s-3",
+        titlu: "Citește documentația",
+        prioritate: "mica",
+        termen: "2027-01-15",
+        finalizata: false,
+      }),
+    ]);
+
+    const json = serializeazaSarciniPentruStorage(sarcini);
+    expect(typeof json).toBe("string");
+    expect(parseazaSarciniDinStorage(json)).toEqual([...sarcini]);
   });
 });
