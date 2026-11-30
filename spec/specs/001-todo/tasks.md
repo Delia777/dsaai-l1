@@ -86,7 +86,7 @@
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC5`, `AC6`, `AC7`, `AC8`, `AC11`
   - **Metoda de verificare:** Rulează `npx tsc --noEmit` și `npm run lint` (zero erori).
 
-- [ ] **T014 – Implementare `AplicatieSarcini` și conectare în `app/page.tsx`**
+- [x] **T014 – Implementare `AplicatieSarcini` și conectare în `app/page.tsx`**
   - **Descriere:** Creează `components/AplicatieSarcini.tsx` (`'use client'`) cu stare inițială deterministă (`sarcini = []`, `dataAzi = null`, `esteIncarcat = false`, filtru implicit `'toate'`), `useEffect` de montare care citește `localStorage` și setează `dataAzi` local înainte de a activa `esteIncarcat = true`, `useEffect` de salvare protejat de `if (!esteIncarcat) return;`, `useEffect` pentru timer-ul de miez de noapte și ascultătorii `visibilitychange`/`focus` cu curățare obligatorie (`clearTimeout` și `removeEventListener`) la demontare, și gestionare exclusivă pentru `idEditat` / `idConfirmareStergere`. Conectează `<AplicatieSarcini />` în Server Component-ul `app/page.tsx` compatibil cu `cacheComponents: true`.
   - **Fișiere atinse:** `components/AplicatieSarcini.tsx`, `app/page.tsx`
   - **AC-uri acoperite:** `AC1`–`AC11`
