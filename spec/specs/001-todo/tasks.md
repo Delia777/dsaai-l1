@@ -34,7 +34,7 @@
   - **AC-uri acoperite:** `AC8`
   - **Metoda de verificare:** Rulează `npm test` — **toate testele din `lib/sarcini.test.ts` (inclusiv T004) trebuie să treacă**.
 
-- [ ] **T006 – Scriere teste pentru sortare naturală A–Z, filtrare și operații CRUD imutabile (pas roșu)**
+- [x] **T006 – Scriere teste pentru sortare naturală A–Z, filtrare și operații CRUD imutabile (pas roșu)**
   - **Descriere:** Adaugă în `lib/sarcini.ts` semnăturile neimplementate pentru `comparaSarcini`, `sorteazaSarcini`, `filtreazaSarcini`, `creeazaSarcina`, `adaugaSarcina`, `editeazaSarcina`, `comutaFinalizareSarcina` și `stergeSarcina`, apoi adaugă în `lib/sarcini.test.ts` testele pentru: sortare pe 4 niveluri (nefinalizate înaintea finalizatelor, termen crescător cu `null` la final, prioritate `mare > medie > mica`, ordine alfabetică naturală în română cu diacritice `ă`, `â`, `î`, `ș`, `ț` și litere mari/mici, demonstrând că nu este ordonare ASCII/UTF-16); filtrare pentru `toate`, `active`, `finalizate`, `depasite` (inclusiv când `dataAzi === null`); creare, adăugare, editare (inclusiv refuz la `121` caractere și dată imposibilă), comutare finalizare, ștergere și verificări explicite de imutabilitate a datelor primite.
   - **Fișiere atinse:** `lib/sarcini.ts`, `lib/sarcini.test.ts`
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC4`, `AC5`, `AC6`, `AC7`, `AC9`

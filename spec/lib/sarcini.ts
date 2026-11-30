@@ -187,3 +187,86 @@ export function esteSarcinaDepasita(
 
   return sarcina.termen < dataAzi;
 }
+
+function neimplementat(numeFunctie: string): never {
+  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
+}
+
+/** Comparator determinist: nefinalizate -> termen crescător (null la final) -> prioritate (mare>medie>mica) -> titlu A–Z în ordonare naturală românească (localeCompare("ro"), nu ASCII/UTF-16). */
+export function comparaSarcini(a: Sarcina, b: Sarcina): number {
+  void a;
+  void b;
+  return neimplementat("comparaSarcini");
+}
+
+/** Returnează o copie nouă a listei sortată conform comparaSarcini. */
+export function sorteazaSarcini(sarcini: readonly Sarcina[]): Sarcina[] {
+  void sarcini;
+  return neimplementat("sorteazaSarcini");
+}
+
+/** Returnează o copie nouă filtrată (păstrând ordinea sortată dacă intrarea e sortată). */
+export function filtreazaSarcini(
+  sarcini: readonly Sarcina[],
+  filtru: FiltruSarcini,
+  dataAzi: DataCalendaristica | null,
+): Sarcina[] {
+  void sarcini;
+  void filtru;
+  void dataAzi;
+  return neimplementat("filtreazaSarcini");
+}
+
+/** Creează și validează o sarcină nouă fără a genera id intern. */
+export function creeazaSarcina(
+  id: string,
+  date: DateFormularSarcina,
+): RezultatValidare<Sarcina> {
+  void id;
+  void date;
+  return neimplementat("creeazaSarcina");
+}
+
+/** Adaugă o sarcină validată într-un tablou nou. */
+export function adaugaSarcina(
+  sarcini: readonly Sarcina[],
+  id: string,
+  date: DateFormularSarcina,
+): RezultatValidare<Sarcina[]> {
+  void sarcini;
+  void id;
+  void date;
+  return neimplementat("adaugaSarcina");
+}
+
+/** Editează o sarcină existentă (cu aceeași validare) și returnează un tablou nou. */
+export function editeazaSarcina(
+  sarcini: readonly Sarcina[],
+  id: string,
+  date: DateFormularSarcina,
+): RezultatValidare<Sarcina[]> {
+  void sarcini;
+  void id;
+  void date;
+  return neimplementat("editeazaSarcina");
+}
+
+/** Inversează starea finalizata pentru sarcina cu id-ul dat într-un tablou nou. */
+export function comutaFinalizareSarcina(
+  sarcini: readonly Sarcina[],
+  id: string,
+): Sarcina[] {
+  void sarcini;
+  void id;
+  return neimplementat("comutaFinalizareSarcina");
+}
+
+/** Elimină sarcina cu id-ul dat și returnează un tablou nou. */
+export function stergeSarcina(
+  sarcini: readonly Sarcina[],
+  id: string,
+): Sarcina[] {
+  void sarcini;
+  void id;
+  return neimplementat("stergeSarcina");
+}

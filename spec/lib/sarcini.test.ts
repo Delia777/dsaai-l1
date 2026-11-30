@@ -2,10 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   LUNGIME_MAXIMA_TITLU,
   PRIORITATE_IMPLICITA,
+  adaugaSarcina,
   calculeazaMilisecundePanaLaMiezulNoptii,
+  comparaSarcini,
+  comutaFinalizareSarcina,
+  creeazaSarcina,
+  editeazaSarcina,
   esteDataCalendaristicaValida,
   esteSarcinaDepasita,
+  filtreazaSarcini,
   formateazaDataLocala,
+  sorteazaSarcini,
+  stergeSarcina,
   valideazaDateSarcina,
   valideazaTermen,
   valideazaTitlu,
@@ -281,5 +289,370 @@ describe("esteSarcinaDepasita", () => {
       false,
     );
     expect(esteSarcinaDepasita(baza, null)).toBe(false);
+  });
+});
+
+describe("comparaSarcini și sorteazaSarcini", () => {
+  it("pune sarcinile nefinalizate înaintea celor finalizate, indiferent de termen sau prioritate", () => {
+    const finalizataUrgenta: Sarcina = {
+      id: "1",
+      titlu: "A",
+      prioritate: "mare",
+      termen: "2026-11-01",
+      finalizata: true,
+    };
+    const nefinalizataFaraTermen: Sarcina = {
+      id: "2",
+      titlu: "Z",
+      prioritate: "mica",
+      termen: null,
+      finalizata: false,
+    };
+
+    expect(comparaSarcini(nefinalizataFaraTermen, finalizataUrgenta)).toBeLessThan(
+      0,
+    );
+    expect(
+      sorteazaSarcini([finalizataUrgenta, nefinalizataFaraTermen]).map(
+        (s) => s.id,
+      ),
+    ).toEqual(["2", "1"]);
+  });
+
+  it("sortează după termen crescător și pune sarcinile fără termen la final", () => {
+    const lista: Sarcina[] = [
+      {
+        id: "fara",
+        titlu: "Fără termen",
+        prioritate: "mare",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "tarziu",
+        titlu: "Târziu",
+        prioritate: "mare",
+        termen: "2026-12-10",
+        finalizata: false,
+      },
+      {
+        id: "devreme",
+        titlu: "Devreme",
+        prioritate: "mica",
+        termen: "2026-12-01",
+        finalizata: false,
+      },
+    ];
+
+    expect(sorteazaSarcini(lista).map((s) => s.id)).toEqual([
+      "devreme",
+      "tarziu",
+      "fara",
+    ]);
+  });
+
+  it("la același termen (sau ambele fără termen), ordonează după prioritate: mare, medie, mică", () => {
+    const lista: Sarcina[] = [
+      {
+        id: "mica",
+        titlu: "A",
+        prioritate: "mica",
+        termen: "2026-12-05",
+        finalizata: false,
+      },
+      {
+        id: "mare",
+        titlu: "Z",
+        prioritate: "mare",
+        termen: "2026-12-05",
+        finalizata: false,
+      },
+      {
+        id: "medie",
+        titlu: "M",
+        prioritate: "medie",
+        termen: "2026-12-05",
+        finalizata: false,
+      },
+      {
+        id: "null-mica",
+        titlu: "A",
+        prioritate: "mica",
+        termen: null,
+        finalizata: false,
+      },
+      {
+        id: "null-mare",
+        titlu: "Z",
+        prioritate: "mare",
+        termen: null,
+        finalizata: false,
+      },
+    ];
+
+    expect(sorteazaSarcini(lista).map((s) => s.id)).toEqual([
+      "mare",
+      "medie",
+      "mica",
+      "null-mare",
+      "null-mica",
+    ]);
+  });
+
+  it("la egalitate de stare, termen și prioritate, ordonează natural în română A–Z (nu ASCII/UTF-16)", () => {
+    const titluri = ["Ședință", "ăsta", "Zebra", "acțiune", "bază", "Țintă", "Beta", "alfa"];
+    const lista: Sarcina[] = titluri.map((titlu, index) => ({
+      id: String(index),
+      titlu,
+      prioritate: "medie",
+      termen: "2026-12-05",
+      finalizata: false,
+    }));
+
+    expect(sorteazaSarcini(lista).map((s) => s.titlu)).toEqual([
+      "acțiune",
+      "alfa",
+      "ăsta",
+      "bază",
+      "Beta",
+      "Ședință",
+      "Țintă",
+      "Zebra",
+    ]);
+  });
+
+  it("nu modifică tabloul sau obiectele primite la sortare", () => {
+    const s1: Sarcina = {
+      id: "1",
+      titlu: "Beta",
+      prioritate: "mica",
+      termen: null,
+      finalizata: false,
+    };
+    const s2: Sarcina = {
+      id: "2",
+      titlu: "Alfa",
+      prioritate: "mare",
+      termen: "2026-12-01",
+      finalizata: false,
+    };
+    const original = Object.freeze([s1, s2]);
+    const rezultat = sorteazaSarcini(original);
+
+    expect(rezultat).not.toBe(original);
+    expect(rezultat.map((s) => s.id)).toEqual(["2", "1"]);
+    expect(original.map((s) => s.id)).toEqual(["1", "2"]);
+  });
+});
+
+describe("filtreazaSarcini", () => {
+  const dataAzi = "2026-11-30";
+  const sarcini: readonly Sarcina[] = Object.freeze([
+    {
+      id: "dep",
+      titlu: "Depășită",
+      prioritate: "mare",
+      termen: "2026-11-29",
+      finalizata: false,
+    },
+    {
+      id: "azi",
+      titlu: "De azi",
+      prioritate: "medie",
+      termen: "2026-11-30",
+      finalizata: false,
+    },
+    {
+      id: "fara",
+      titlu: "Fără termen",
+      prioritate: "mica",
+      termen: null,
+      finalizata: false,
+    },
+    {
+      id: "fin-trecut",
+      titlu: "Finalizată trecut",
+      prioritate: "mare",
+      termen: "2026-11-20",
+      finalizata: true,
+    },
+  ]);
+
+  it("filtrează corect pentru toate, active, finalizate și depășite fără a muta intrarea", () => {
+    const toate = filtreazaSarcini(sarcini, "toate", dataAzi);
+    expect(toate).not.toBe(sarcini);
+    expect(toate.map((s) => s.id)).toEqual([
+      "dep",
+      "azi",
+      "fara",
+      "fin-trecut",
+    ]);
+
+    expect(filtreazaSarcini(sarcini, "active", dataAzi).map((s) => s.id)).toEqual([
+      "dep",
+      "azi",
+      "fara",
+    ]);
+
+    expect(
+      filtreazaSarcini(sarcini, "finalizate", dataAzi).map((s) => s.id),
+    ).toEqual(["fin-trecut"]);
+
+    expect(
+      filtreazaSarcini(sarcini, "depasite", dataAzi).map((s) => s.id),
+    ).toEqual(["dep"]);
+  });
+
+  it("returnează listă goală pentru filtrul depășite când dataAzi este null", () => {
+    expect(filtreazaSarcini(sarcini, "depasite", null)).toEqual([]);
+    expect(filtreazaSarcini(sarcini, "active", null).map((s) => s.id)).toEqual([
+      "dep",
+      "azi",
+      "fara",
+    ]);
+  });
+});
+
+describe("creeazaSarcina, adaugaSarcina, editeazaSarcina, comutaFinalizareSarcina, stergeSarcina", () => {
+  const initial: readonly Sarcina[] = Object.freeze([
+    Object.freeze({
+      id: "id-1",
+      titlu: "Sarcină inițială",
+      prioritate: "medie",
+      termen: "2026-12-01",
+      finalizata: false,
+    }),
+  ]);
+
+  it("creeazaSarcina validează datele și creează o sarcină nefinalizată", () => {
+    const ok = creeazaSarcina("nou-1", {
+      titlu: "  Cumpărături  ",
+      prioritate: "mare",
+      termen: "",
+    });
+    expect(ok).toEqual({
+      ok: true,
+      valoare: {
+        id: "nou-1",
+        titlu: "Cumpărături",
+        prioritate: "mare",
+        termen: null,
+        finalizata: false,
+      },
+    });
+
+    const invalid = creeazaSarcina("nou-2", {
+      titlu: "a".repeat(121),
+      prioritate: "medie",
+      termen: "2026-02-30",
+    });
+    expect(invalid.ok).toBe(false);
+  });
+
+  it("adaugaSarcina adaugă într-un tablou nou fără a muta tabloul inițial", () => {
+    const rezultat = adaugaSarcina(initial, "id-2", {
+      titlu: "  A doua  ",
+      prioritate: "mica",
+      termen: "2026-12-10",
+    });
+
+    expect(rezultat.ok).toBe(true);
+    if (rezultat.ok) {
+      expect(rezultat.valoare).not.toBe(initial);
+      expect(rezultat.valoare).toHaveLength(2);
+      expect(rezultat.valoare[1]).toEqual({
+        id: "id-2",
+        titlu: "A doua",
+        prioritate: "mica",
+        termen: "2026-12-10",
+        finalizata: false,
+      });
+    }
+    expect(initial).toHaveLength(1);
+
+    const esec = adaugaSarcina(initial, "id-3", {
+      titlu: "   ",
+      prioritate: "medie",
+      termen: "",
+    });
+    expect(esec.ok).toBe(false);
+    expect(initial).toHaveLength(1);
+  });
+
+  it("editeazaSarcina actualizează titlul, prioritatea și termenul (inclusiv ștergerea termenului) imutabil", () => {
+    const rezultat = editeazaSarcina(initial, "id-1", {
+      titlu: "  Sarcină editată  ",
+      prioritate: "mare",
+      termen: "",
+    });
+
+    expect(rezultat.ok).toBe(true);
+    if (rezultat.ok) {
+      expect(rezultat.valoare).not.toBe(initial);
+      expect(rezultat.valoare[0]).not.toBe(initial[0]);
+      expect(rezultat.valoare[0]).toEqual({
+        id: "id-1",
+        titlu: "Sarcină editată",
+        prioritate: "mare",
+        termen: null,
+        finalizata: false,
+      });
+    }
+    expect(initial[0]?.titlu).toBe("Sarcină inițială");
+    expect(initial[0]?.termen).toBe("2026-12-01");
+
+    const invalid = editeazaSarcina(initial, "id-1", {
+      titlu: "b".repeat(121),
+      prioritate: "mica",
+      termen: "2026-02-30",
+    });
+    expect(invalid.ok).toBe(false);
+
+    const idInexistent = editeazaSarcina(initial, "lipsa", {
+      titlu: "Valid",
+      prioritate: "medie",
+      termen: "",
+    });
+    expect(idInexistent).toEqual({
+      ok: true,
+      valoare: [...initial],
+    });
+  });
+
+  it("comutaFinalizareSarcina inversează starea imutabil", () => {
+    const finalizata = comutaFinalizareSarcina(initial, "id-1");
+    expect(finalizata).not.toBe(initial);
+    expect(finalizata[0]).not.toBe(initial[0]);
+    expect(finalizata[0]?.finalizata).toBe(true);
+    expect(initial[0]?.finalizata).toBe(false);
+
+    const reactivata = comutaFinalizareSarcina(finalizata, "id-1");
+    expect(reactivata[0]?.finalizata).toBe(false);
+
+    const neschimbata = comutaFinalizareSarcina(initial, "inexistent");
+    expect(neschimbata).not.toBe(initial);
+    expect(neschimbata).toEqual(initial);
+  });
+
+  it("stergeSarcina elimină doar elementul vizat fără a muta intrarea", () => {
+    const cuDoua: readonly Sarcina[] = Object.freeze([
+      initial[0],
+      {
+        id: "id-2",
+        titlu: "De păstrat",
+        prioritate: "mica",
+        termen: null,
+        finalizata: false,
+      },
+    ]);
+
+    const dupaStergere = stergeSarcina(cuDoua, "id-1");
+    expect(dupaStergere).not.toBe(cuDoua);
+    expect(dupaStergere.map((s) => s.id)).toEqual(["id-2"]);
+    expect(cuDoua).toHaveLength(2);
+
+    const idInexistent = stergeSarcina(cuDoua, "lipsa");
+    expect(idInexistent).not.toBe(cuDoua);
+    expect(idInexistent).toEqual(cuDoua);
   });
 });
