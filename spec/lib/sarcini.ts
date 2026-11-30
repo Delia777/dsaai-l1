@@ -147,20 +147,26 @@ export function valideazaDateSarcina(
   };
 }
 
-function neimplementat(numeFunctie: string): never {
-  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
-}
-
 /** Formatează un obiect Date primit ca argument în YYYY-MM-DD folosind ora locală (fără toISOString). */
 export function formateazaDataLocala(data: Date): DataCalendaristica {
-  void data;
-  return neimplementat("formateazaDataLocala");
+  const an = String(data.getFullYear()).padStart(4, "0");
+  const luna = String(data.getMonth() + 1).padStart(2, "0");
+  const zi = String(data.getDate()).padStart(2, "0");
+  return `${an}-${luna}-${zi}`;
 }
 
 /** Calculează milisecundele rămase până la următorul 00:00:00 local pentru un Date dat. */
 export function calculeazaMilisecundePanaLaMiezulNoptii(acum: Date): number {
-  void acum;
-  return neimplementat("calculeazaMilisecundePanaLaMiezulNoptii");
+  const urmatorulMiezDeNoapte = new Date(
+    acum.getFullYear(),
+    acum.getMonth(),
+    acum.getDate() + 1,
+    0,
+    0,
+    0,
+    0,
+  );
+  return Math.max(0, urmatorulMiezDeNoapte.getTime() - acum.getTime());
 }
 
 /** Returnează true doar dacă sarcina este nefinalizată și are termen strict înainte de dataAzi. */
@@ -168,7 +174,16 @@ export function esteSarcinaDepasita(
   sarcina: Sarcina,
   dataAzi: DataCalendaristica | null,
 ): boolean {
-  void sarcina;
-  void dataAzi;
-  return neimplementat("esteSarcinaDepasita");
+  if (sarcina.finalizata || sarcina.termen === null || dataAzi === null) {
+    return false;
+  }
+
+  if (
+    !esteDataCalendaristicaValida(sarcina.termen) ||
+    !esteDataCalendaristicaValida(dataAzi)
+  ) {
+    return false;
+  }
+
+  return sarcina.termen < dataAzi;
 }

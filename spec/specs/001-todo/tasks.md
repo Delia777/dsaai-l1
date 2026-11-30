@@ -28,7 +28,7 @@
   - **AC-uri acoperite:** `AC8`
   - **Metoda de verificare:** Rulează `npm test` — **testele noi adăugate la T004 trebuie să pice** deoarece funcțiile nu sunt încă implementate.
 
-- [ ] **T005 – Implementare funcții pure pentru dată locală și sarcini depășite (pas verde)**
+- [x] **T005 – Implementare funcții pure pentru dată locală și sarcini depășite (pas verde)**
   - **Descriere:** Implementează în `lib/sarcini.ts` funcțiile pure `formateazaDataLocala` (folosind exclusiv `getFullYear()`, `getMonth() + 1`, `getDate()`, fără `toISOString()`), `calculeazaMilisecundePanaLaMiezulNoptii` și `esteSarcinaDepasita`.
   - **Fișiere atinse:** `lib/sarcini.ts`
   - **AC-uri acoperite:** `AC8`
