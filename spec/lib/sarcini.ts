@@ -336,20 +336,94 @@ export function stergeSarcina(
   return sarcini.filter((sarcina) => sarcina.id !== id);
 }
 
-function neimplementat(numeFunctie: string): never {
-  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
+const PRIORITATI_VALIDE = new Set<string>(["mica", "medie", "mare"]);
+
+function estePrioritateSarcina(valoare: unknown): valoare is PrioritateSarcina {
+  return typeof valoare === "string" && PRIORITATI_VALIDE.has(valoare);
+}
+
+function esteObiectSimplu(
+  valoare: unknown,
+): valoare is Record<string, unknown> {
+  return (
+    typeof valoare === "object" && valoare !== null && !Array.isArray(valoare)
+  );
+}
+
+function normalizeazaSarcinaDinStorage(element: unknown): Sarcina | null {
+  if (!esteObiectSimplu(element) || typeof element.id !== "string") {
+    return null;
+  }
+
+  const id = element.id.trim();
+  if (id.length === 0 || typeof element.titlu !== "string") {
+    return null;
+  }
+
+  const validareTitlu = valideazaTitlu(element.titlu);
+  if (!validareTitlu.ok || !estePrioritateSarcina(element.prioritate)) {
+    return null;
+  }
+
+  let termen: DataCalendaristica | null;
+  if (element.termen === null) {
+    termen = null;
+  } else if (
+    typeof element.termen === "string" &&
+    esteDataCalendaristicaValida(element.termen)
+  ) {
+    termen = element.termen;
+  } else {
+    return null;
+  }
+
+  if (typeof element.finalizata !== "boolean") {
+    return null;
+  }
+
+  return {
+    id,
+    titlu: validareTitlu.valoare,
+    prioritate: element.prioritate,
+    termen,
+    finalizata: element.finalizata,
+  };
 }
 
 /** Interpretează JSON-ul din localStorage: returnează [] la format global invalid și păstrează doar elementele valide la corupere parțială. */
 export function parseazaSarciniDinStorage(jsonBrut: string | null): Sarcina[] {
-  void jsonBrut;
-  return neimplementat("parseazaSarciniDinStorage");
+  if (jsonBrut === null || jsonBrut.trim().length === 0) {
+    return [];
+  }
+
+  let parsat: unknown;
+  try {
+    parsat = JSON.parse(jsonBrut) as unknown;
+  } catch {
+    return [];
+  }
+
+  if (!Array.isArray(parsat)) {
+    return [];
+  }
+
+  const rezultat: Sarcina[] = [];
+  const iduriVazute = new Set<string>();
+
+  for (const element of parsat) {
+    const sarcina = normalizeazaSarcinaDinStorage(element);
+    if (sarcina !== null && !iduriVazute.has(sarcina.id)) {
+      iduriVazute.add(sarcina.id);
+      rezultat.push(sarcina);
+    }
+  }
+
+  return rezultat;
 }
 
 /** Serializează lista de sarcini pentru salvarea în localStorage. */
 export function serializeazaSarciniPentruStorage(
   sarcini: readonly Sarcina[],
 ): string {
-  void sarcini;
-  return neimplementat("serializeazaSarciniPentruStorage");
+  return JSON.stringify(sarcini);
 }

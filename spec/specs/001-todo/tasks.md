@@ -52,7 +52,7 @@
   - **AC-uri acoperite:** `AC10`
   - **Metoda de verificare:** Rulează `npm test` — **testele noi de parsare/serializare trebuie să pice** deoarece funcțiile nu sunt încă implementate.
 
-- [ ] **T009 – Implementare serializare și parsare sigură pentru `localStorage` (pas verde)**
+- [x] **T009 – Implementare serializare și parsare sigură pentru `localStorage` (pas verde)**
   - **Descriere:** Implementează în `lib/sarcini.ts` funcțiile pure `parseazaSarciniDinStorage` și `serializeazaSarciniPentruStorage`, validând fiecare element individual astfel încât elementele valide să fie păstrate la corupere parțială.
   - **Fișiere atinse:** `lib/sarcini.ts`
   - **AC-uri acoperite:** `AC10`
