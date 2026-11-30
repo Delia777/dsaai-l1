@@ -16,7 +16,7 @@
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC11`
   - **Metoda de verificare:** Rulează `npm test` — **testele trebuie să pice** deoarece funcțiile de validare din `lib/sarcini.ts` nu sunt încă implementate.
 
-- [ ] **T003 – Implementare validare titlu, prioritate și termen în `lib/sarcini.ts` (pas verde)**
+- [x] **T003 – Implementare validare titlu, prioritate și termen în `lib/sarcini.ts` (pas verde)**
   - **Descriere:** Implementează în `lib/sarcini.ts` constantele (`LUNGIME_MAXIMA_TITLU`, `PRIORITATE_IMPLICITA`, `CHEIE_STOCARE_SARCINI`) și funcțiile pure `esteDataCalendaristicaValida`, `valideazaTitlu`, `valideazaTermen` și `valideazaDateSarcina`, cu mesaje de eroare în română cu diacritice și fără trunchierea titlului peste 120 de caractere.
   - **Fișiere atinse:** `lib/sarcini.ts`
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC11`

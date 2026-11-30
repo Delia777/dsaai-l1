@@ -33,14 +33,36 @@ export const LUNGIME_MAXIMA_TITLU = 120;
 export const PRIORITATE_IMPLICITA: PrioritateSarcina = "medie";
 export const CHEIE_STOCARE_SARCINI = "todo.sarcini.v1";
 
-function neimplementat(numeFunctie: string): never {
-  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
+const ZILE_IN_LUNA = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+const FORMAT_DATA_CALENDARISTICA = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function esteAnBisect(an: number): boolean {
+  return an % 4 === 0 && (an % 100 !== 0 || an % 400 === 0);
+}
+
+function numarZileInLuna(an: number, luna: number): number {
+  if (luna === 2 && esteAnBisect(an)) {
+    return 29;
+  }
+  return ZILE_IN_LUNA[luna - 1];
 }
 
 /** Verifică dacă un șir reprezintă o dată calendaristică reală în format YYYY-MM-DD. */
 export function esteDataCalendaristicaValida(valoare: string): boolean {
-  void valoare;
-  return neimplementat("esteDataCalendaristicaValida");
+  const potrivire = FORMAT_DATA_CALENDARISTICA.exec(valoare);
+  if (!potrivire) {
+    return false;
+  }
+
+  const an = Number(potrivire[1]);
+  const luna = Number(potrivire[2]);
+  const zi = Number(potrivire[3]);
+
+  if (an < 1 || luna < 1 || luna > 12) {
+    return false;
+  }
+
+  return zi >= 1 && zi <= numarZileInLuna(an, luna);
 }
 
 /** Validează și curăță (trim) titlul: 1..120 caractere, fără trunchiere peste 120. */
@@ -49,8 +71,23 @@ export function valideazaTitlu(
 ):
   | { readonly ok: true; readonly valoare: string }
   | { readonly ok: false; readonly eroare: string } {
-  void titluBrut;
-  return neimplementat("valideazaTitlu");
+  const titluCuratat = titluBrut.trim();
+
+  if (titluCuratat.length === 0) {
+    return {
+      ok: false,
+      eroare: "Titlul este obligatoriu și nu poate fi gol.",
+    };
+  }
+
+  if (titluCuratat.length > LUNGIME_MAXIMA_TITLU) {
+    return {
+      ok: false,
+      eroare: `Titlul nu poate depăși ${LUNGIME_MAXIMA_TITLU} de caractere (acum are ${titluCuratat.length}).`,
+    };
+  }
+
+  return { ok: true, valoare: titluCuratat };
 }
 
 /** Validează termenul opțional: șir gol/null/undefined -> null, altfel dată validă YYYY-MM-DD. */
@@ -59,8 +96,24 @@ export function valideazaTermen(
 ):
   | { readonly ok: true; readonly valoare: DataCalendaristica | null }
   | { readonly ok: false; readonly eroare: string } {
-  void termenBrut;
-  return neimplementat("valideazaTermen");
+  if (termenBrut === null || termenBrut === undefined) {
+    return { ok: true, valoare: null };
+  }
+
+  const termenCuratat = termenBrut.trim();
+  if (termenCuratat.length === 0) {
+    return { ok: true, valoare: null };
+  }
+
+  if (!esteDataCalendaristicaValida(termenCuratat)) {
+    return {
+      ok: false,
+      eroare:
+        "Termenul trebuie să fie o dată calendaristică validă (AAAA-LL-ZZ).",
+    };
+  }
+
+  return { ok: true, valoare: termenCuratat };
 }
 
 /** Validează împreună datele introduse la adăugare și editare. */
@@ -71,6 +124,25 @@ export function valideazaDateSarcina(
   readonly prioritate: PrioritateSarcina;
   readonly termen: DataCalendaristica | null;
 }> {
-  void date;
-  return neimplementat("valideazaDateSarcina");
+  const rezultatTitlu = valideazaTitlu(date.titlu);
+  const rezultatTermen = valideazaTermen(date.termen);
+
+  if (!rezultatTitlu.ok || !rezultatTermen.ok) {
+    return {
+      ok: false,
+      erori: {
+        ...(rezultatTitlu.ok ? {} : { titlu: rezultatTitlu.eroare }),
+        ...(rezultatTermen.ok ? {} : { termen: rezultatTermen.eroare }),
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      titlu: rezultatTitlu.valoare,
+      prioritate: date.prioritate,
+      termen: rezultatTermen.valoare,
+    },
+  };
 }
