@@ -62,7 +62,7 @@
 
 ## Faza 2: Adaptor browser și interfață Next.js
 
-- [ ] **T010 – Implementare adaptor de browser `lib/stocare.ts`**
+- [x] **T010 – Implementare adaptor de browser `lib/stocare.ts`**
   - **Descriere:** Creează modulul `lib/stocare.ts` pentru citirea și scrierea în `localStorage` (protejate cu `try/catch`), obținerea datei locale curente prin `formateazaDataLocala(new Date())`, calculul milisecundelor până la miezul nopții și generarea unui identificator unic (`crypto.randomUUID()` cu fallback sigur) exclusiv la apeluri din browser.
   - **Fișiere atinse:** `lib/stocare.ts`
   - **AC-uri acoperite:** `AC8`, `AC10`
