@@ -149,6 +149,10 @@ export default function AplicatieSarcini() {
   }
 
   function gestioneazaAdaugare(date: DateFormularSarcina): boolean {
+    if (!esteIncarcat) {
+      return false;
+    }
+
     const rezultat = adaugaSarcina(sarcini, genereazaIdSarcina(), date);
     if (!rezultat.ok) {
       return false;
@@ -212,6 +216,12 @@ export default function AplicatieSarcini() {
     setIdConfirmareStergere(null);
   }
 
+  function gestioneazaSchimbareFiltru(filtru: FiltruSarcini) {
+    setFiltruActiv(filtru);
+    setIdEditat(null);
+    setIdConfirmareStergere(null);
+  }
+
   const sarciniSortate = useMemo(() => sorteazaSarcini(sarcini), [sarcini]);
 
   const contoare = useMemo<Readonly<Record<FiltruSarcini, number>>>(
@@ -245,13 +255,16 @@ export default function AplicatieSarcini() {
         </div>
       ) : null}
 
-      <FormularSarcina onAdauga={gestioneazaAdaugare} />
+      <FormularSarcina
+        onAdauga={gestioneazaAdaugare}
+        dezactivat={!esteIncarcat}
+      />
 
       <section aria-label="Lista de sarcini">
         <FiltreSarcini
           filtruActiv={filtruActiv}
           contoare={contoare}
-          onSchimbaFiltru={setFiltruActiv}
+          onSchimbaFiltru={gestioneazaSchimbareFiltru}
         />
 
         {!esteIncarcat ? (

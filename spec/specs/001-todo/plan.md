@@ -30,8 +30,9 @@ Implementarea este împărțită în trei straturi cu responsabilități strict 
    - **Securitate și reguli de UI:**
      - Nu se folosește `dangerouslySetInnerHTML`; titlurile sunt randate ca text React standard (`{sarcina.titlu}`).
      - Câmpurile de titlu (la adăugare și la editare) **nu** folosesc atributul `maxLength={120}`, astfel încât un titlu de 121+ caractere să nu fie trunchiat silențios, ci să declanșeze mesajul de eroare la salvare conform deciziei din specificație.
-     - Câmpul de termen verifică și `validity.badInput` din DOM pentru a nu interpreta o dată parțială/imposibilă tastată în `<input type="date">` drept „fără termen”.
-     - O singură acțiune inline (`idEditat` sau `idConfirmareStergere`) poate fi activă la un moment dat.
+     - Câmpul de termen citește validitatea curentă direct din elementul DOM (`refInputTermen.current?.validity.badInput`) la trimiterea formularului, fără a păstra o stare veche blocată după golirea câmpului, astfel încât o dată invalidă să fie respinsă, iar câmpul golit ulterior să fie acceptat ca „fără termen”.
+     - Formularul de adăugare este blocat (atât în interfață, cât și în handler-ul `gestioneazaAdaugare`) cât timp `esteIncarcat === false`, pentru a împiedica adăugarea înainte de citirea inițială din `localStorage`.
+     - O singură acțiune inline (`idEditat` sau `idConfirmareStergere`) poate fi activă la un moment dat, iar schimbarea filtrului activ resetează ambele stări fără a salva modificările netrimise.
 
 ---
 
@@ -238,3 +239,4 @@ Verificări statice suplimentare (CLI):
 2. **Starea filtrului la reîncărcare:** Filtrul activ revine la `Toate` după reîncărcarea paginii, conform specificației.
 3. **Curățarea efectului de dată la demontare:** Efectul care gestionează timer-ul de miez de noapte și ascultătorii `visibilitychange` / `focus` curăță obligatoriu timer-ul și ascultătorii la demontare pentru a evita dublarea lor.
 4. **Fus orar controlat în teste:** Testele Vitest pentru data locală rulează în fusul orar controlat `Europe/Bucharest` (`TZ="Europe/Bucharest"`), astfel încât eventuala folosire a UTC (`toISOString()`) în jurul miezului nopții să fie detectată automat.
+5. **Închiderea acțiunilor inline la schimbarea filtrului:** Schimbarea filtrului activ (`Toate`, `Active`, `Finalizate`, `Depășite`) închide imediat orice editare sau confirmare de ștergere deschisă (`idEditat = null`, `idConfirmareStergere = null`) fără a salva modificările netrimise, prevenind reapariția neașteptată a unei acțiuni inline la revenirea în filtrul anterior.

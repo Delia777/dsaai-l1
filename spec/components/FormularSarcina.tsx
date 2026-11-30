@@ -12,6 +12,7 @@ import {
 
 export interface FormularSarcinaProps {
   readonly onAdauga: (date: DateFormularSarcina) => boolean;
+  readonly dezactivat?: boolean;
 }
 
 const OPTIUNI_PRIORITATE: ReadonlyArray<{
@@ -23,7 +24,10 @@ const OPTIUNI_PRIORITATE: ReadonlyArray<{
   { valoare: "mare", eticheta: "Mare" },
 ];
 
-export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
+export default function FormularSarcina({
+  onAdauga,
+  dezactivat = false,
+}: FormularSarcinaProps) {
   const idTitlu = useId();
   const idEroareTitlu = useId();
   const idPrioritate = useId();
@@ -34,7 +38,6 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
   const [prioritate, setPrioritate] =
     useState<PrioritateSarcina>(PRIORITATE_IMPLICITA);
   const [termen, setTermen] = useState("");
-  const [termenInvalidInBrowser, setTermenInvalidInBrowser] = useState(false);
   const [erori, setErori] = useState<EroriValidareSarcina>({});
 
   const refInputTermen = useRef<HTMLInputElement>(null);
@@ -42,8 +45,11 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
   function gestioneazaTrimitere(eveniment: FormEvent<HTMLFormElement>) {
     eveniment.preventDefault();
 
-    const badInputTermen =
-      termenInvalidInBrowser || Boolean(refInputTermen.current?.validity.badInput);
+    if (dezactivat) {
+      return;
+    }
+
+    const badInputTermen = Boolean(refInputTermen.current?.validity.badInput);
 
     const dateDeValidat: DateFormularSarcina = {
       titlu,
@@ -62,7 +68,6 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
       setTitlu("");
       setPrioritate(PRIORITATE_IMPLICITA);
       setTermen("");
-      setTermenInvalidInBrowser(false);
       setErori({});
     }
   }
@@ -87,6 +92,7 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
             name="titlu"
             type="text"
             value={titlu}
+            disabled={dezactivat}
             onChange={(eveniment) => {
               setTitlu(eveniment.target.value);
               if (erori.titlu) {
@@ -115,6 +121,7 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
               id={idPrioritate}
               name="prioritate"
               value={prioritate}
+              disabled={dezactivat}
               onChange={(eveniment) =>
                 setPrioritate(eveniment.target.value as PrioritateSarcina)
               }
@@ -138,10 +145,15 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
               name="termen"
               type="date"
               value={termen}
+              disabled={dezactivat}
               onChange={(eveniment) => {
                 setTermen(eveniment.target.value);
-                setTermenInvalidInBrowser(eveniment.currentTarget.validity.badInput);
-                if (erori.termen) {
+                if (erori.termen && !eveniment.currentTarget.validity.badInput) {
+                  setErori((precedent) => ({ ...precedent, termen: undefined }));
+                }
+              }}
+              onInput={(eveniment) => {
+                if (erori.termen && !eveniment.currentTarget.validity.badInput) {
                   setErori((precedent) => ({ ...precedent, termen: undefined }));
                 }
               }}
@@ -158,7 +170,11 @@ export default function FormularSarcina({ onAdauga }: FormularSarcinaProps) {
         </div>
 
         <div className={styles.actiuniFormular}>
-          <button type="submit" className={styles.butonPrimar}>
+          <button
+            type="submit"
+            disabled={dezactivat}
+            className={styles.butonPrimar}
+          >
             Adaugă sarcina
           </button>
         </div>

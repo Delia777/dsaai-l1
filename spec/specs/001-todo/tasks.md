@@ -92,6 +92,15 @@
   - **AC-uri acoperite:** `AC1`–`AC11`
   - **Metoda de verificare:** Rulează `npm test`, `npm run lint` și `npm run build` (trebuie să treacă fără avertismente/erori de prerender `cacheComponents`).
 
+- [x] **T014a – Corectarea observațiilor din review (validare `badInput` live din DOM, protecție pre-încărcare și resetare acțiuni inline la schimbarea filtrului)**
+  - **Descriere:**
+    1. Elimină starea blocată `termenInvalidInBrowser` din `FormularSarcina.tsx` și `ElementSarcina.tsx` și citește `refInputTermen.current?.validity.badInput` direct din elementul DOM la trimiterea formularului (curățând eroarea de termen și pe `onInput` când câmpul devine valid/gol).
+    2. Blochează adăugarea înainte de finalizarea încărcării inițiale (`!esteIncarcat`) atât vizual (`dezactivat={!esteIncarcat}` în `FormularSarcina`), cât și în handler-ul `gestioneazaAdaugare` din `AplicatieSarcini.tsx`.
+    3. Resetează `idEditat` și `idConfirmareStergere` la `null` în `gestioneazaSchimbareFiltru` fără a salva modificările netrimise și documentează decizia în `specs/001-todo/spec.md` și `specs/001-todo/plan.md`.
+  - **Fișiere atinse:** `components/FormularSarcina.tsx`, `components/ElementSarcina.tsx`, `components/AplicatieSarcini.tsx`, `specs/001-todo/spec.md`, `specs/001-todo/plan.md`, `specs/001-todo/tasks.md`
+  - **AC-uri acoperite:** `AC3`, `AC6`, `AC7`, `AC9`, `AC10`
+  - **Metoda de verificare:** Reproducere și verificare în browser (dată invalidă respinsă, apoi câmp gol acceptat la adăugare și editare; închidere editare/confirmare ștergere la schimbarea filtrului) + `npm test`, `npm run lint` și `npm run build`.
+
 ---
 
 ## Faza 3: Verificare manuală în browser și validare finală

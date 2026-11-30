@@ -54,12 +54,12 @@ Aplicația oferă o listă personală de sarcini (To-do) cu interfață exclusiv
   - Utilizatorul poate deschide editarea pentru o sarcină și poate modifica titlul, prioritatea și termenul (inclusiv adăugarea unui termen nou sau eliminarea unui termen existent).
   - Validarea la editare respectă exact aceleași reguli ca la adăugare: titlu curățat prin `trim`, între 1 și 120 de caractere (refuz cu mesaj de eroare peste 120, fără trunchiere automată – AC1) și respingerea termenelor calendaristice imposibile (AC3).
   - Există o opțiune clară de anulare a editării care păstrează datele inițiale neschimbate.
-  - Poate fi deschisă o singură editare sau confirmare de ștergere la un moment dat; deschiderea editării (sau a confirmării de ștergere) pentru o altă sarcină închide acțiunea precedentă fără a salva modificările netrimise.
+  - Poate fi deschisă o singură editare sau confirmare de ștergere la un moment dat; deschiderea editării (sau a confirmării de ștergere) pentru o altă sarcină, precum și schimbarea filtrului activ, închid acțiunea precedentă fără a salva modificările netrimise.
   - Salvarea editării actualizează imediat afișarea, sortarea, statutul de sarcină depășită, apartenența la filtrul curent (dacă nu mai corespunde filtrului, sarcina dispare imediat din lista filtrată) și datele din `localStorage`.
 - **AC7 (Confirmare în pagină la ștergere):**
   - Apăsarea acțiunii de ștergere pentru o sarcină nu o elimină imediat și nu folosește dialoguri native de browser (`window.confirm` / `alert`).
   - În pagină apare o zonă de confirmare asociată sarcinii (cu butoane explicite de confirmare și anulare, ex. „Confirmă ștergerea” / „Anulează”).
-  - Poate fi deschisă o singură confirmare de ștergere (sau editare) la un moment dat; deschiderea altei acțiuni de ștergere sau editare o închide pe precedenta fără a salva modificări netrimise.
+  - Poate fi deschisă o singură confirmare de ștergere (sau editare) la un moment dat; deschiderea altei acțiuni de ștergere sau editare, precum și schimbarea filtrului activ, o închid pe precedenta fără a salva modificări netrimise.
   - Alegerea anulării închide confirmarea și lasă sarcina intactă; confirmarea elimină definitiv sarcina din listă și din `localStorage`.
 
 ### Sarcini depășite și filtrare
@@ -127,5 +127,5 @@ Aplicația oferă o listă personală de sarcini (To-do) cu interfață exclusiv
 1. **Departajarea la egalitate completă în sortare:** La aceeași stare de finalizare, același termen (inclusiv ambele fără termen) și aceeași prioritate, sarcinile se ordonează alfabetic după titlu, de la A la Z.
 2. **Validarea limitei de 120 de caractere și spațiile la capete:** Spațiile de la capete se elimină (`trim`), apoi se acceptă 1–120 de caractere (atât la adăugare, cât și la editare). Peste 120 de caractere, se afișează o eroare la salvare și sarcina nu este salvată, fără trunchiere automată a titlului.
 3. **Recuperarea parțială a datelor invalide din `localStorage`:** Se păstrează sarcinile valide și se ignoră doar elementele corupte.
-4. **Interacțiunea simultană și comportamentul la filtrare:** O singură editare sau confirmare de ștergere poate fi deschisă la un moment dat; deschiderea alteia o închide pe precedenta, fără să salveze modificările netrimise. Când o sarcină nu mai corespunde filtrului activ (ex. la finalizarea unei sarcini în filtrul `Active`), aceasta dispare imediat din lista filtrată curentă și apare în filtrul corespunzător (`Finalizate`).
+4. **Interacțiunea simultană și comportamentul la filtrare:** O singură editare sau confirmare de ștergere poate fi deschisă la un moment dat; deschiderea alteia sau schimbarea filtrului activ o închide pe precedenta, fără să salveze modificările netrimise. Când o sarcină nu mai corespunde filtrului activ (ex. la finalizarea unei sarcini în filtrul `Active`), aceasta dispare imediat din lista filtrată curentă și apare în filtrul corespunzător (`Finalizate`).
 5. **Trecerea peste ora `00:00` cu pagina deschisă:** Data locală și starea sarcinilor depășite se actualizează automat la schimbarea zilei, fără reîncărcarea paginii, și se reverifică atunci când utilizatorul revine în filă.

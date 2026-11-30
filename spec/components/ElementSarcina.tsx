@@ -75,7 +75,6 @@ function FormularEditareInline({
     sarcina.prioritate,
   );
   const [termen, setTermen] = useState(sarcina.termen ?? "");
-  const [termenInvalidInBrowser, setTermenInvalidInBrowser] = useState(false);
   const [erori, setErori] = useState<EroriValidareSarcina>({});
 
   const refInputTermen = useRef<HTMLInputElement>(null);
@@ -83,9 +82,7 @@ function FormularEditareInline({
   function gestioneazaSalvare(eveniment: FormEvent<HTMLFormElement>) {
     eveniment.preventDefault();
 
-    const badInputTermen =
-      termenInvalidInBrowser ||
-      Boolean(refInputTermen.current?.validity.badInput);
+    const badInputTermen = Boolean(refInputTermen.current?.validity.badInput);
 
     const dateDeValidat: DateFormularSarcina = {
       titlu,
@@ -170,10 +167,12 @@ function FormularEditareInline({
             value={termen}
             onChange={(eveniment) => {
               setTermen(eveniment.target.value);
-              setTermenInvalidInBrowser(
-                eveniment.currentTarget.validity.badInput,
-              );
-              if (erori.termen) {
+              if (erori.termen && !eveniment.currentTarget.validity.badInput) {
+                setErori((precedent) => ({ ...precedent, termen: undefined }));
+              }
+            }}
+            onInput={(eveniment) => {
+              if (erori.termen && !eveniment.currentTarget.validity.badInput) {
                 setErori((precedent) => ({ ...precedent, termen: undefined }));
               }
             }}
