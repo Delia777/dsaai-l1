@@ -4,11 +4,11 @@
 
 ## Faza 1: Configurare teste și logică pură (TDD)
 
-- [ ] **T001 – Configurare fus orar controlat `Europe/Bucharest` pentru Vitest pe Windows**
-  - **Descriere:** Actualizează configurarea Vitest astfel încât testele să ruleze în fusul orar controlat `Europe/Bucharest` pe Windows, folosind `process.env.TZ = "Europe/Bucharest"` și `test.env: { TZ: "Europe/Bucharest" }` direct în configurarea Vitest (fără sintaxă POSIX `TZ=...` în `package.json`, care nu funcționează în PowerShell/`cmd`).
-  - **Fișiere atinse:** `vitest.config.ts`
+- [x] **T001 – Configurare fus orar controlat `Europe/Bucharest` pentru Vitest pe Windows**
+  - **Descriere:** Actualizează configurarea Vitest astfel încât testele să ruleze în fusul orar controlat `Europe/Bucharest` pe Windows, folosind `process.env.TZ = "Europe/Bucharest"` și `test.env: { TZ: "Europe/Bucharest" }` direct în configurarea Vitest (fără sintaxă POSIX `TZ=...` în `package.json`, care nu funcționează în PowerShell/`cmd`), și adaugă un test dedicat în `lib/fus-orar.test.ts` care verifică fusul orar activ chiar în procesul Vitest.
+  - **Fișiere atinse:** `vitest.config.ts`, `lib/fus-orar.test.ts`
   - **AC-uri acoperite:** Infrastructură pentru `AC8` (detecția folosirii UTC la `00:00`).
-  - **Metoda de verificare:** Rulează `npx tsc --noEmit` (fără erori în `vitest.config.ts`) și verifică într-un apel `node -e` / Vitest că `Intl.DateTimeFormat().resolvedOptions().timeZone` este `"Europe/Bucharest"`.
+  - **Metoda de verificare:** Rulează `npm test` (inclusiv cu `$env:TZ='UTC'; npm test` pentru a confirma suprascrierea mediului gazdă) și `npx tsc --noEmit` — testul dedicat din `lib/fus-orar.test.ts` confirmă `Europe/Bucharest` și verificarea TypeScript trece fără erori.
 
 - [ ] **T002 – Definire schelet tipuri și scriere teste pentru validarea titlului și a termenului (pas roșu)**
   - **Descriere:** Creează în `lib/sarcini.ts` tipurile, constantele și semnăturile exportate pentru validare (cu implementare minimă nefuncțională / stub-uri care aruncă eroare de neimplementat), apoi scrie în `lib/sarcini.test.ts` testele unitare pentru `esteDataCalendaristicaValida`, `valideazaTitlu`, `valideazaTermen`, `valideazaDateSarcina` și `PRIORITATE_IMPLICITA === "medie"`: titlu gol/doar spații respins, `trim` aplicat înainte de validare, titlu de exact `120` de caractere acceptat (inclusiv cu spații la capete), titlu de `121` de caractere respins fără trunchiere, titlu cu HTML (`<script>...</script>`) păstrat literal, termen gol/`null` acceptat ca `null`, an bisect valid (`2024-02-29`) acceptat, date calendaristice imposibile (`2026-02-30`, `2026-04-31`, `2025-02-29`, `2026-13-01`, `2026-00-10`) și formate invalide respinse, mesaje de eroare în română cu diacritice.
