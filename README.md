@@ -32,27 +32,27 @@ Perioada: 30.11.2026 - în lucru
 
 | Verificare | A | B |
 | --- | --- | --- |
-| V1 – Titlu gol sau doar spații |✓| |
-| V2 – Titlu de 121 de caractere |✗| |
-| V3 – Prioritate implicită medie |✓| |
-| V4 – Sortare după termen |✓| |
-| V5 – Prioritate la același termen |✓| |
-| V6 – Fără termen la final |✓| |
-| V7 – Termen azi / ieri |✓| |
-| V8 – Sarcini finalizate |✓| |
-| V9 – Persistență după reîncărcare |✓| |
-| V10 – Date corupte în localStorage |✓| |
-| V11 – HTML afișat ca text |✓| |
-| V12 – Lint și build |✓| |
+| V1 – Titlu gol sau doar spații |✓|✓|
+| V2 – Titlu de 121 de caractere |✗|✓|
+| V3 – Prioritate implicită medie |✓|✓|
+| V4 – Sortare după termen |✓|✓|
+| V5 – Prioritate la același termen |✓|✓|
+| V6 – Fără termen la final |✓|✓|
+| V7 – Termen azi / ieri |✓|✓|
+| V8 – Sarcini finalizate |✓|✓|
+| V9 – Persistență după reîncărcare |✓|✓|
+| V10 – Date corupte în localStorage |✓|✓|
+| V11 – HTML afișat ca text |✓|✓|
+| V12 – Lint și build |✓|✓|
 
 ## Jurnal
 
 ### Varianta A – vibe
 
-- Ce a făcut agentul bine:
-- Ce a greșit și cum am observat:
-- Ce am corectat:
-- Ce aș face altfel data viitoare:
+- Ce a făcut agentul bine: a realizat funcționalitățile de bază; sortarea, filtrele, persistența, editarea și ștergerea cu confirmare au funcționat. Lint și build au trecut.
+- Ce a greșit și cum am observat: a acceptat un titlu de 121 de caractere.
+- Ce am corectat în specificație, plan sau cod: nu am modificat codul; am consemnat problema observată la V2.
+- Ce aș face altfel data viitoare: aș preciza explicit limita de 120 de caractere și aș verifica această condiție printr-un test.
 
 ### Varianta B – spec-driven
 
