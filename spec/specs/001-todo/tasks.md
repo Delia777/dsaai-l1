@@ -40,7 +40,7 @@
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC4`, `AC5`, `AC6`, `AC7`, `AC9`
   - **Metoda de verificare:** Rulează `npm test` — **testele noi adăugate la T006 trebuie să pice** deoarece funcțiile de sortare, filtrare și CRUD nu sunt încă implementate.
 
-- [ ] **T007 – Implementare sortare naturală, filtrare și operații CRUD imutabile (pas verde)**
+- [x] **T007 – Implementare sortare naturală, filtrare și operații CRUD imutabile (pas verde)**
   - **Descriere:** Implementează în `lib/sarcini.ts` funcțiile pure `comparaSarcini` (folosind `localeCompare("ro", { sensitivity: "base" })` cu departajare `localeCompare("ro")`), `sorteazaSarcini`, `filtreazaSarcini`, `creeazaSarcina`, `adaugaSarcina`, `editeazaSarcina`, `comutaFinalizareSarcina` și `stergeSarcina`, fără a modifica tablourile sau obiectele de intrare.
   - **Fișiere atinse:** `lib/sarcini.ts`
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC4`, `AC5`, `AC6`, `AC7`, `AC9`

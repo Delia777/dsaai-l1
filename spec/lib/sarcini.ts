@@ -188,21 +188,47 @@ export function esteSarcinaDepasita(
   return sarcina.termen < dataAzi;
 }
 
-function neimplementat(numeFunctie: string): never {
-  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
-}
+const ORDINE_PRIORITATE: Record<PrioritateSarcina, number> = {
+  mare: 0,
+  medie: 1,
+  mica: 2,
+};
 
 /** Comparator determinist: nefinalizate -> termen crescător (null la final) -> prioritate (mare>medie>mica) -> titlu A–Z în ordonare naturală românească (localeCompare("ro"), nu ASCII/UTF-16). */
 export function comparaSarcini(a: Sarcina, b: Sarcina): number {
-  void a;
-  void b;
-  return neimplementat("comparaSarcini");
+  if (a.finalizata !== b.finalizata) {
+    return a.finalizata ? 1 : -1;
+  }
+
+  if (a.termen !== b.termen) {
+    if (a.termen === null) {
+      return 1;
+    }
+    if (b.termen === null) {
+      return -1;
+    }
+    return a.termen < b.termen ? -1 : 1;
+  }
+
+  const diferentaPrioritate =
+    ORDINE_PRIORITATE[a.prioritate] - ORDINE_PRIORITATE[b.prioritate];
+  if (diferentaPrioritate !== 0) {
+    return diferentaPrioritate;
+  }
+
+  const diferentaTitluBaza = a.titlu.localeCompare(b.titlu, "ro", {
+    sensitivity: "base",
+  });
+  if (diferentaTitluBaza !== 0) {
+    return diferentaTitluBaza;
+  }
+
+  return a.titlu.localeCompare(b.titlu, "ro");
 }
 
 /** Returnează o copie nouă a listei sortată conform comparaSarcini. */
 export function sorteazaSarcini(sarcini: readonly Sarcina[]): Sarcina[] {
-  void sarcini;
-  return neimplementat("sorteazaSarcini");
+  return [...sarcini].sort(comparaSarcini);
 }
 
 /** Returnează o copie nouă filtrată (păstrând ordinea sortată dacă intrarea e sortată). */
@@ -211,10 +237,18 @@ export function filtreazaSarcini(
   filtru: FiltruSarcini,
   dataAzi: DataCalendaristica | null,
 ): Sarcina[] {
-  void sarcini;
-  void filtru;
-  void dataAzi;
-  return neimplementat("filtreazaSarcini");
+  switch (filtru) {
+    case "toate":
+      return [...sarcini];
+    case "active":
+      return sarcini.filter((sarcina) => !sarcina.finalizata);
+    case "finalizate":
+      return sarcini.filter((sarcina) => sarcina.finalizata);
+    case "depasite":
+      return sarcini.filter((sarcina) =>
+        esteSarcinaDepasita(sarcina, dataAzi),
+      );
+  }
 }
 
 /** Creează și validează o sarcină nouă fără a genera id intern. */
@@ -222,9 +256,21 @@ export function creeazaSarcina(
   id: string,
   date: DateFormularSarcina,
 ): RezultatValidare<Sarcina> {
-  void id;
-  void date;
-  return neimplementat("creeazaSarcina");
+  const validare = valideazaDateSarcina(date);
+  if (!validare.ok) {
+    return validare;
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      id,
+      titlu: validare.valoare.titlu,
+      prioritate: validare.valoare.prioritate,
+      termen: validare.valoare.termen,
+      finalizata: false,
+    },
+  };
 }
 
 /** Adaugă o sarcină validată într-un tablou nou. */
@@ -233,10 +279,15 @@ export function adaugaSarcina(
   id: string,
   date: DateFormularSarcina,
 ): RezultatValidare<Sarcina[]> {
-  void sarcini;
-  void id;
-  void date;
-  return neimplementat("adaugaSarcina");
+  const creata = creeazaSarcina(id, date);
+  if (!creata.ok) {
+    return creata;
+  }
+
+  return {
+    ok: true,
+    valoare: [...sarcini, creata.valoare],
+  };
 }
 
 /** Editează o sarcină existentă (cu aceeași validare) și returnează un tablou nou. */
@@ -245,10 +296,24 @@ export function editeazaSarcina(
   id: string,
   date: DateFormularSarcina,
 ): RezultatValidare<Sarcina[]> {
-  void sarcini;
-  void id;
-  void date;
-  return neimplementat("editeazaSarcina");
+  const validare = valideazaDateSarcina(date);
+  if (!validare.ok) {
+    return validare;
+  }
+
+  return {
+    ok: true,
+    valoare: sarcini.map((sarcina) =>
+      sarcina.id === id
+        ? {
+            ...sarcina,
+            titlu: validare.valoare.titlu,
+            prioritate: validare.valoare.prioritate,
+            termen: validare.valoare.termen,
+          }
+        : sarcina,
+    ),
+  };
 }
 
 /** Inversează starea finalizata pentru sarcina cu id-ul dat într-un tablou nou. */
@@ -256,9 +321,11 @@ export function comutaFinalizareSarcina(
   sarcini: readonly Sarcina[],
   id: string,
 ): Sarcina[] {
-  void sarcini;
-  void id;
-  return neimplementat("comutaFinalizareSarcina");
+  return sarcini.map((sarcina) =>
+    sarcina.id === id
+      ? { ...sarcina, finalizata: !sarcina.finalizata }
+      : sarcina,
+  );
 }
 
 /** Elimină sarcina cu id-ul dat și returnează un tablou nou. */
@@ -266,7 +333,5 @@ export function stergeSarcina(
   sarcini: readonly Sarcina[],
   id: string,
 ): Sarcina[] {
-  void sarcini;
-  void id;
-  return neimplementat("stergeSarcina");
+  return sarcini.filter((sarcina) => sarcina.id !== id);
 }
