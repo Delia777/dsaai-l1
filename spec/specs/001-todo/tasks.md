@@ -74,7 +74,7 @@
   - **AC-uri acoperite:** `AC8`, `AC11`
   - **Metoda de verificare:** Rulează `npm run lint` și `npm run build` (fără erori).
 
-- [ ] **T012 – Implementare componente client `FormularSarcina` și `FiltreSarcini`**
+- [x] **T012 – Implementare componente client `FormularSarcina` și `FiltreSarcini`**
   - **Descriere:** Creează `components/FormularSarcina.tsx` (titlu fără `maxLength` pentru a nu trunchia peste 120 de caractere, prioritate implicită `medie` cu resetare la adăugare, termen opțional cu verificare `validity.badInput`, mesaje de eroare în română cu diacritice) și `components/FiltreSarcini.tsx` (cele 4 filtre `Toate`, `Active`, `Finalizate`, `Depășite` cu contoare și accesibilitate prin `aria-pressed`).
   - **Fișiere atinse:** `components/FormularSarcina.tsx`, `components/FiltreSarcini.tsx`
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC9`, `AC11`
