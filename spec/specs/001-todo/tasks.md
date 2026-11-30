@@ -116,7 +116,7 @@
   - **AC-uri acoperite:** `AC1`–`AC11`
   - **Metoda de verificare:** Parcurgerea listei de verificare de mai sus în browser pe `http://localhost:3000`.
 
-- [ ] **T016 – Verificare finală automată (`npm test`, `npm run lint`, `npm run build`)**
+- [x] **T016 – Verificare finală automată (`npm test`, `npm run lint`, `npm run build`)**
   - **Descriere:** Rulează suita completă de verificări obligatorii înainte de încheiere și confirmă că toate testele unitare Vitest, regulile de lint și build-ul de producție Next.js trec integral.
   - **Fișiere atinse:** niciun fișier modificat.
   - **AC-uri acoperite:** `AC1`–`AC11`
