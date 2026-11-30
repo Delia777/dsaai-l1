@@ -22,7 +22,7 @@
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC11`
   - **Metoda de verificare:** Rulează `npm test` — **toate testele scrise la T002 trebuie să treacă**.
 
-- [ ] **T004 – Scriere teste pentru dată locală, miezul nopții și sarcini depășite în `Europe/Bucharest` (pas roșu)**
+- [x] **T004 – Scriere teste pentru dată locală, miezul nopții și sarcini depășite în `Europe/Bucharest` (pas roșu)**
   - **Descriere:** Adaugă în `lib/sarcini.ts` semnăturile neimplementate pentru `formateazaDataLocala`, `calculeazaMilisecundePanaLaMiezulNoptii` și `esteSarcinaDepasita`, apoi scrie în `lib/sarcini.test.ts` testele unitare aferente: verificare explicită că fusul orar activ este `Europe/Bucharest`; formatare `YYYY-MM-DD` la `2026-11-30T00:15:00+02:00` (iarna, când UTC e `2026-11-29`) și `2026-07-15T01:30:00+03:00` (vara, când UTC e `2026-07-14`) pentru a prinde orice folosire a `toISOString()`; calculul milisecundelor rămase până la următorul `00:00:00` local; evaluarea `esteSarcinaDepasita` pentru termen `< azi` (`true`), `=== azi` (`false`), `> azi` (`false`), `null` (`false`), finalizată în trecut (`false`) și `dataAzi === null` (`false`).
   - **Fișiere atinse:** `lib/sarcini.ts`, `lib/sarcini.test.ts`
   - **AC-uri acoperite:** `AC8`

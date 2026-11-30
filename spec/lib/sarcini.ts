@@ -146,3 +146,29 @@ export function valideazaDateSarcina(
     },
   };
 }
+
+function neimplementat(numeFunctie: string): never {
+  throw new Error(`Funcția ${numeFunctie} nu este încă implementată.`);
+}
+
+/** Formatează un obiect Date primit ca argument în YYYY-MM-DD folosind ora locală (fără toISOString). */
+export function formateazaDataLocala(data: Date): DataCalendaristica {
+  void data;
+  return neimplementat("formateazaDataLocala");
+}
+
+/** Calculează milisecundele rămase până la următorul 00:00:00 local pentru un Date dat. */
+export function calculeazaMilisecundePanaLaMiezulNoptii(acum: Date): number {
+  void acum;
+  return neimplementat("calculeazaMilisecundePanaLaMiezulNoptii");
+}
+
+/** Returnează true doar dacă sarcina este nefinalizată și are termen strict înainte de dataAzi. */
+export function esteSarcinaDepasita(
+  sarcina: Sarcina,
+  dataAzi: DataCalendaristica | null,
+): boolean {
+  void sarcina;
+  void dataAzi;
+  return neimplementat("esteSarcinaDepasita");
+}
