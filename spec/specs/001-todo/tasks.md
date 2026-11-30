@@ -10,7 +10,7 @@
   - **AC-uri acoperite:** Infrastructură pentru `AC8` (detecția folosirii UTC la `00:00`).
   - **Metoda de verificare:** Rulează `npm test` (inclusiv cu `$env:TZ='UTC'; npm test` pentru a confirma suprascrierea mediului gazdă) și `npx tsc --noEmit` — testul dedicat din `lib/fus-orar.test.ts` confirmă `Europe/Bucharest` și verificarea TypeScript trece fără erori.
 
-- [ ] **T002 – Definire schelet tipuri și scriere teste pentru validarea titlului și a termenului (pas roșu)**
+- [x] **T002 – Definire schelet tipuri și scriere teste pentru validarea titlului și a termenului (pas roșu)**
   - **Descriere:** Creează în `lib/sarcini.ts` tipurile, constantele și semnăturile exportate pentru validare (cu implementare minimă nefuncțională / stub-uri care aruncă eroare de neimplementat), apoi scrie în `lib/sarcini.test.ts` testele unitare pentru `esteDataCalendaristicaValida`, `valideazaTitlu`, `valideazaTermen`, `valideazaDateSarcina` și `PRIORITATE_IMPLICITA === "medie"`: titlu gol/doar spații respins, `trim` aplicat înainte de validare, titlu de exact `120` de caractere acceptat (inclusiv cu spații la capete), titlu de `121` de caractere respins fără trunchiere, titlu cu HTML (`<script>...</script>`) păstrat literal, termen gol/`null` acceptat ca `null`, an bisect valid (`2024-02-29`) acceptat, date calendaristice imposibile (`2026-02-30`, `2026-04-31`, `2025-02-29`, `2026-13-01`, `2026-00-10`) și formate invalide respinse, mesaje de eroare în română cu diacritice.
   - **Fișiere atinse:** `lib/sarcini.ts`, `lib/sarcini.test.ts`
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC11`
