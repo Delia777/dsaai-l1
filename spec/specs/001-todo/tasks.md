@@ -80,7 +80,7 @@
   - **AC-uri acoperite:** `AC1`, `AC2`, `AC3`, `AC9`, `AC11`
   - **Metoda de verificare:** Rulează `npx tsc --noEmit` și `npm run lint` (zero erori).
 
-- [ ] **T013 – Implementare componentă `ElementSarcina` cu editare și confirmare ștergere inline**
+- [x] **T013 – Implementare componentă `ElementSarcina` cu editare și confirmare ștergere inline**
   - **Descriere:** Creează `components/ElementSarcina.tsx` pentru afișarea unei sarcini (checkbox finalizare, titlu randat ca text simplu fără `dangerouslySetInnerHTML`, badge prioritate, termen formatat, badge accesibil „Depășită”), modul de editare inline (fără `maxLength`, cu verificare `validity.badInput` și buton „Anulează”) și confirmarea inline de ștergere (fără `window.confirm`, cu „Confirmă ștergerea” și „Anulează”).
   - **Fișiere atinse:** `components/ElementSarcina.tsx`
   - **AC-uri acoperite:** `AC1`, `AC3`, `AC5`, `AC6`, `AC7`, `AC8`, `AC11`
