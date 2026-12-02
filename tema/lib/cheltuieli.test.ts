@@ -1,12 +1,29 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_MEMBRI,
   MAX_SUMA_BANI,
+  STORAGE_VERSION,
+  type StareGrup,
+  adaugaMembru,
   adunaBaniSigur,
+  creeazaStareGoala,
   esteIntregSigur,
   formateazaBani,
+  normalizeazaNumeMembru,
   parseazaSumaInBani,
   scadeBaniSigur,
+  stergeMembru,
 } from "./cheltuieli";
+
+function ingheataRecursiv<T>(valoare: T): T {
+  if (valoare !== null && typeof valoare === "object") {
+    Object.freeze(valoare);
+    for (const proprietate of Object.values(valoare as Record<string, unknown>)) {
+      ingheataRecursiv(proprietate);
+    }
+  }
+  return valoare;
+}
 
 describe("Aritmetica sigură în bani întregi", () => {
   describe("esteIntregSigur", () => {
@@ -158,6 +175,181 @@ describe("Parsarea și formatarea sumelor", () => {
       expect(formateazaBani(-1250)).toBe("-12,50 lei");
       expect(formateazaBani(-1250, { cuSemn: true })).toBe("-12,50 lei");
       expect(formateazaBani(-1250, { cuSemn: false })).toBe("-12,50 lei");
+    });
+  });
+});
+
+describe("Gestionarea membrilor", () => {
+  describe("normalizeazaNumeMembru", () => {
+    it("elimină spațiile marginale și normalizează majusculele", () => {
+      expect(normalizeazaNumeMembru("  Ana  ")).toBe("ana");
+      expect(normalizeazaNumeMembru("ANA")).toBe("ana");
+      expect(normalizeazaNumeMembru("  Ștefan Pop  ")).toBe("ștefan pop");
+      expect(normalizeazaNumeMembru("  șTeFaN pOp")).toBe("ștefan pop");
+    });
+  });
+
+  describe("adaugaMembru", () => {
+    it("respinge numele gol sau format doar din spații", () => {
+      const stare = ingheataRecursiv(creeazaStareGoala());
+
+      for (const numeInvalid of ["", "   ", "\t\n"]) {
+        const rezultat = adaugaMembru(stare, numeInvalid, "m1");
+        expect(rezultat.ok).toBe(false);
+        if (!rezultat.ok) {
+          expect(rezultat.eroare.trim().length).toBeGreaterThan(0);
+        }
+      }
+    });
+
+    it("detectează duplicatele indiferent de majuscule și spații marginale", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [{ id: "m1", nume: "Ana" }],
+        cheltuieli: [],
+      });
+
+      for (const numeDuplicat of ["ana", "  ANA  ", "  Ana"]) {
+        const rezultat = adaugaMembru(stare, numeDuplicat, "m2");
+        expect(rezultat.ok).toBe(false);
+        if (!rezultat.ok) {
+          expect(rezultat.eroare.trim().length).toBeGreaterThan(0);
+        }
+      }
+    });
+
+    it("impune un ID nou nevid și unic", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [{ id: "m1", nume: "Ana" }],
+        cheltuieli: [],
+      });
+
+      expect(adaugaMembru(stare, "Barbu", "").ok).toBe(false);
+      expect(adaugaMembru(stare, "Barbu", "   ").ok).toBe(false);
+
+      const idDuplicat = adaugaMembru(stare, "Barbu", "m1");
+      expect(idDuplicat.ok).toBe(false);
+      if (!idDuplicat.ok) {
+        expect(idDuplicat.eroare.trim().length).toBeGreaterThan(0);
+      }
+    });
+
+    it("păstrează ordinea membrilor, nu modifică starea primită și permite până la 12 membri", () => {
+      let stare = ingheataRecursiv(creeazaStareGoala());
+
+      for (let i = 1; i <= MAX_MEMBRI; i += 1) {
+        const rezultat = adaugaMembru(stare, `  Coleg ${i}  `, `m${i}`);
+        expect(rezultat.ok).toBe(true);
+        if (rezultat.ok) {
+          expect(rezultat.valoare).not.toBe(stare);
+          expect(rezultat.valoare.membri).not.toBe(stare.membri);
+          stare = ingheataRecursiv(rezultat.valoare);
+        }
+      }
+
+      expect(stare.membri).toHaveLength(12);
+      expect(stare.membri.map((m) => m.id)).toEqual([
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9",
+        "m10",
+        "m11",
+        "m12",
+      ]);
+      expect(stare.membri[0].nume).toBe("Coleg 1");
+
+      const alTreisprezecelea = adaugaMembru(stare, "Coleg 13", "m13");
+      expect(alTreisprezecelea.ok).toBe(false);
+      if (!alTreisprezecelea.ok) {
+        expect(alTreisprezecelea.eroare.trim().length).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  describe("stergeMembru", () => {
+    it("șterge un membru neimplicat în cheltuieli, păstrând ordinea și imutabilitatea", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [
+          { id: "m1", nume: "Ana" },
+          { id: "m2", nume: "Barbu" },
+          { id: "m3", nume: "Carmen" },
+        ],
+        cheltuieli: [
+          {
+            id: "c1",
+            descriere: "Cafea",
+            sumaBani: 1000,
+            platitorId: "m1",
+            beneficiariIds: ["m1", "m3"],
+          },
+        ],
+      });
+
+      const rezultat = stergeMembru(stare, "m2");
+      expect(rezultat.ok).toBe(true);
+      if (rezultat.ok) {
+        expect(rezultat.valoare).not.toBe(stare);
+        expect(rezultat.valoare.membri).not.toBe(stare.membri);
+        expect(rezultat.valoare.membri).toEqual([
+          { id: "m1", nume: "Ana" },
+          { id: "m3", nume: "Carmen" },
+        ]);
+      }
+    });
+
+    it("blochează ștergerea unui membru plătitor sau beneficiar (inclusiv cu cotă 0 bani)", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [
+          { id: "m1", nume: "Ana" },
+          { id: "m2", nume: "Barbu" },
+          { id: "m3", nume: "Carmen" },
+        ],
+        cheltuieli: [
+          {
+            id: "c1",
+            descriere: "Rest 1 ban",
+            sumaBani: 1,
+            platitorId: "m1",
+            // m2 este primul în grup (primește 1 ban), m3 primește 0 bani dar rămâne beneficiar.
+            beneficiariIds: ["m2", "m3"],
+          },
+        ],
+      });
+
+      const stergePlatitor = stergeMembru(stare, "m1");
+      expect(stergePlatitor.ok).toBe(false);
+      if (!stergePlatitor.ok) {
+        expect(stergePlatitor.eroare.toLowerCase()).toContain("cheltuiel");
+      }
+
+      const stergeBeneficiarZeroBani = stergeMembru(stare, "m3");
+      expect(stergeBeneficiarZeroBani.ok).toBe(false);
+      if (!stergeBeneficiarZeroBani.ok) {
+        expect(stergeBeneficiarZeroBani.eroare.toLowerCase()).toContain("cheltuiel");
+      }
+    });
+
+    it("returnează eroare explicită pentru un ID de membru inexistent", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [{ id: "m1", nume: "Ana" }],
+        cheltuieli: [],
+      });
+
+      const rezultat = stergeMembru(stare, "inexistent");
+      expect(rezultat.ok).toBe(false);
+      if (!rezultat.ok) {
+        expect(rezultat.eroare.trim().length).toBeGreaterThan(0);
+      }
     });
   });
 });

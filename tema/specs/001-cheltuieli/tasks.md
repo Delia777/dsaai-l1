@@ -34,7 +34,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
 
 ## 2. Gestionarea membrilor
 
-- [ ] **T004** *(10 min)* – [Pas roșu] Teste pentru gestionarea membrilor și limita de 12
+- [x] **T004** *(10 min)* – [Pas roșu] Teste pentru gestionarea membrilor și limita de 12
   - **Descriere:** Adaugă în `lib/cheltuieli.test.ts` testele pentru `normalizeazaNumeMembru`, `adaugaMembru` (nume gol/spații respins, duplicat normalizat respins, până la 12 membri permis, al 13-lea refuzat, imutabilitate verificată cu `Object.freeze`) și `stergeMembru` (succes fără cheltuieli, blocat cu mesaj explicativ când membrul este plătitor sau beneficiar, ID inexistent). **Doar testele noi trebuie să pice, din cauza funcțiilor încă neimplementate.**
   - **Fișiere:** `lib/cheltuieli.test.ts`
   - **AC-uri:** AC1, AC11
