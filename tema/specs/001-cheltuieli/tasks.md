@@ -12,7 +12,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
 
 ## 1. Parsarea/formatarea sumelor și aritmetica sigură
 
-- [ ] **T001** *(10 min)* – Definirea modelului de date, constantelor și exporturilor inițiale
+- [x] **T001** *(10 min)* – Definirea modelului de date, constantelor și exporturilor inițiale
   - **Descriere:** Creează `lib/cheltuieli.ts` cu tipurile (`Bani`, `Membru`, `Cheltuiala`, `StareGrup`, `SoldMembru`, `Transfer`, `RezultatValidare`, `RezultatIncarcareStare`), constantele (`MAX_MEMBRI = 12`, `STORAGE_VERSION = 1`, `MAX_SUMA_BANI`), `creeazaStareGoala()` și stub-urile funcțiilor publice care aruncă `"Neimplementat"`, astfel încât suita de teste să compileze în pașii roșii fără erori de tip.
   - **Fișiere:** `lib/cheltuieli.ts`
   - **AC-uri:** AC1, AC2, AC11
