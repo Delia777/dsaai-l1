@@ -74,28 +74,122 @@ export function normalizeazaNumeMembru(nume: string): string {
 
 /** Verifică dacă valoarea este un număr întreg sigur în JavaScript. */
 export function esteIntregSigur(valoare: unknown): valoare is number {
-  void valoare;
-  return neimplementat("esteIntregSigur");
+  return typeof valoare === "number" && Number.isSafeInteger(valoare);
 }
 
 /** Adună două sume în bani întregi, prevenind depășirea intervalului sigur. */
 export function adunaBaniSigur(a: Bani, b: Bani): RezultatValidare<Bani> {
-  void a;
-  void b;
-  return neimplementat("adunaBaniSigur");
+  if (!esteIntregSigur(a) || !esteIntregSigur(b)) {
+    return {
+      ok: false,
+      eroare: "Sumele trebuie să fie numere întregi sigure de bani.",
+    };
+  }
+
+  if (b > 0 && a > Number.MAX_SAFE_INTEGER - b) {
+    return {
+      ok: false,
+      eroare: "Suma calculată depășește limita maximă a întregilor siguri.",
+    };
+  }
+
+  if (b < 0 && a < Number.MIN_SAFE_INTEGER - b) {
+    return {
+      ok: false,
+      eroare: "Suma calculată coboară sub limita minimă a întregilor siguri.",
+    };
+  }
+
+  const rezultat = a + b;
+  return { ok: true, valoare: rezultat === 0 ? 0 : rezultat };
 }
 
 /** Scade două sume în bani întregi, prevenind depășirea intervalului sigur. */
 export function scadeBaniSigur(a: Bani, b: Bani): RezultatValidare<Bani> {
-  void a;
-  void b;
-  return neimplementat("scadeBaniSigur");
+  if (!esteIntregSigur(b)) {
+    return {
+      ok: false,
+      eroare: "Sumele trebuie să fie numere întregi sigure de bani.",
+    };
+  }
+
+  // În JS Number.MIN_SAFE_INTEGER === -Number.MAX_SAFE_INTEGER, deci -b este mereu întreg sigur.
+  return adunaBaniSigur(a, b === 0 ? 0 : -b);
 }
 
 /** Convertește o singură sumă introdusă ca text în bani întregi, fără aritmetică float. */
 export function parseazaSumaInBani(input: string): RezultatValidare<Bani> {
-  void input;
-  return neimplementat("parseazaSumaInBani");
+  if (typeof input !== "string") {
+    return {
+      ok: false,
+      eroare: "Suma trebuie introdusă ca text.",
+    };
+  }
+
+  const curat = input.trim();
+  if (curat.length === 0) {
+    return {
+      ok: false,
+      eroare: "Introduceți o sumă pozitivă în lei (de ex. 12,50).",
+    };
+  }
+
+  if (/^\d+[.,]\d{3,}$/.test(curat)) {
+    return {
+      ok: false,
+      eroare: "Suma poate avea cel mult două zecimale.",
+    };
+  }
+
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(curat)) {
+    return {
+      ok: false,
+      eroare:
+        "Introduceți o singură sumă pozitivă validă, fără expresii (de ex. 12,50).",
+    };
+  }
+
+  const [parteIntreagaBruta, parteZecimalaBruta = ""] = curat.split(/[.,]/);
+  const parteIntreaga = parteIntreagaBruta.replace(/^0+/, "") || "0";
+  const parteZecimala = parteZecimalaBruta.padEnd(2, "0");
+
+  const maxBaniRest = MAX_SUMA_BANI % 100;
+  const maxLei = (MAX_SUMA_BANI - maxBaniRest) / 100;
+  const maxLeiText = String(maxLei);
+
+  if (parteIntreaga.length > maxLeiText.length) {
+    return {
+      ok: false,
+      eroare: `Suma depășește plafonul maxim permis (${formateazaBani(MAX_SUMA_BANI)}).`,
+    };
+  }
+
+  const lei = Number.parseInt(parteIntreaga, 10);
+  const baniZecimali = Number.parseInt(parteZecimala, 10);
+
+  if (lei > maxLei || (lei === maxLei && baniZecimali > maxBaniRest)) {
+    return {
+      ok: false,
+      eroare: `Suma depășește plafonul maxim permis (${formateazaBani(MAX_SUMA_BANI)}).`,
+    };
+  }
+
+  const totalBani = lei * 100 + baniZecimali;
+  if (totalBani <= 0) {
+    return {
+      ok: false,
+      eroare: "Suma trebuie să fie mai mare decât 0,00 lei.",
+    };
+  }
+
+  if (!esteIntregSigur(totalBani)) {
+    return {
+      ok: false,
+      eroare: "Suma depășește intervalul de numere întregi sigure.",
+    };
+  }
+
+  return { ok: true, valoare: totalBani };
 }
 
 /** Formatează o sumă în bani întregi sub formă de lei și bani în limba română. */
@@ -103,9 +197,21 @@ export function formateazaBani(
   sumaBani: Bani,
   optiuni?: { readonly cuSemn?: boolean }
 ): string {
-  void sumaBani;
-  void optiuni;
-  return neimplementat("formateazaBani");
+  if (!esteIntregSigur(sumaBani)) {
+    throw new Error("Suma de formatat trebuie să fie un număr întreg sigur de bani.");
+  }
+
+  if (sumaBani === 0) {
+    return "0,00 lei";
+  }
+
+  const esteNegativ = sumaBani < 0;
+  const absBani = Math.abs(sumaBani);
+  const restBani = absBani % 100;
+  const lei = (absBani - restBani) / 100;
+  const prefix = esteNegativ ? "-" : optiuni?.cuSemn ? "+" : "";
+
+  return `${prefix}${lei},${String(restBani).padStart(2, "0")} lei`;
 }
 
 /** Adaugă un membru nou în grup, întorcând o nouă stare imutabilă. */

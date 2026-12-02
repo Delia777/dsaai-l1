@@ -24,7 +24,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
   - **AC-uri:** AC2, AC11
   - **Verificare:** `npm test` – doar testele noi pentru aritmetică, parsare și formatare pică.
 
-- [ ] **T003** *(15 min)* – [Pas verde] Implementarea aritmeticii sigure, parsării și formatării sumelor
+- [x] **T003** *(15 min)* – [Pas verde] Implementarea aritmeticii sigure, parsării și formatării sumelor
   - **Descriere:** Implementează în `lib/cheltuieli.ts` funcțiile `esteIntregSigur`, `adunaBaniSigur`, `scadeBaniSigur`, `parseazaSumaInBani` (strict pe șiruri de caractere, fără `Number(text) * 100`) și `formateazaBani`.
   - **Fișiere:** `lib/cheltuieli.ts`
   - **AC-uri:** AC2, AC11
