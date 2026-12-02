@@ -18,7 +18,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
   - **AC-uri:** AC1, AC2, AC11
   - **Verificare:** `npx tsc --noEmit` trece fără erori de tip.
 
-- [ ] **T002** *(15 min)* – [Pas roșu] Teste pentru aritmetica sigură, parsarea și formatarea sumelor
+- [x] **T002** *(15 min)* – [Pas roșu] Teste pentru aritmetica sigură, parsarea și formatarea sumelor
   - **Descriere:** Adaugă în `lib/cheltuieli.test.ts` testele pentru `esteIntregSigur`, `adunaBaniSigur`, `scadeBaniSigur`, `parseazaSumaInBani` (virgulă și punct, `"0,01"`, `"0.1"`, `"19,99"`, respingere expresii `"0,10 + 0,20"`, `0`, negative, `> 2` zecimale, depășire plafon / `MAX_SAFE_INTEGER`) și `formateazaBani` (cu/fără semn, `0,00 lei`). **Doar testele noi trebuie să pice, din cauza funcțiilor încă neimplementate.**
   - **Fișiere:** `lib/cheltuieli.test.ts`
   - **AC-uri:** AC2, AC11
