@@ -40,7 +40,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
   - **AC-uri:** AC1, AC11
   - **Verificare:** `npm test` – testele anterioare rămân verzi; doar testele noi pentru membri pică.
 
-- [ ] **T005** *(10 min)* – [Pas verde] Implementarea funcțiilor de gestionare a membrilor
+- [x] **T005** *(10 min)* – [Pas verde] Implementarea funcțiilor de gestionare a membrilor
   - **Descriere:** Implementează `normalizeazaNumeMembru`, `adaugaMembru` și `stergeMembru` în `lib/cheltuieli.ts`, returnând copii imutabile ale stării și mesaje clare în română cu diacritice.
   - **Fișiere:** `lib/cheltuieli.ts`
   - **AC-uri:** AC1, AC11

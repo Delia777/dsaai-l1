@@ -68,8 +68,7 @@ export function creeazaStareGoala(): StareGrup {
 
 /** Normalizează numele unui membru pentru comparații de unicitate. */
 export function normalizeazaNumeMembru(nume: string): string {
-  void nume;
-  return neimplementat("normalizeazaNumeMembru");
+  return nume.trim().toLocaleLowerCase("ro-RO");
 }
 
 /** Verifică dacă valoarea este un număr întreg sigur în JavaScript. */
@@ -220,10 +219,55 @@ export function adaugaMembru(
   nume: string,
   idNou: string
 ): RezultatValidare<StareGrup> {
-  void stare;
-  void nume;
-  void idNou;
-  return neimplementat("adaugaMembru");
+  const numeCurat = typeof nume === "string" ? nume.trim() : "";
+  if (numeCurat.length === 0) {
+    return {
+      ok: false,
+      eroare: "Introduceți numele membrului.",
+    };
+  }
+
+  const idCurat = typeof idNou === "string" ? idNou.trim() : "";
+  if (idCurat.length === 0) {
+    return {
+      ok: false,
+      eroare: "Identificatorul membrului nu poate fi gol.",
+    };
+  }
+
+  if (stare.membri.length >= MAX_MEMBRI) {
+    return {
+      ok: false,
+      eroare: `Grupul poate avea cel mult ${MAX_MEMBRI} membri. Nu mai puteți adăuga încă un membru.`,
+    };
+  }
+
+  if (stare.membri.some((membru) => membru.id === idCurat)) {
+    return {
+      ok: false,
+      eroare: "Există deja un membru cu acest identificator.",
+    };
+  }
+
+  const numeNormalizat = normalizeazaNumeMembru(numeCurat);
+  if (
+    stare.membri.some(
+      (membru) => normalizeazaNumeMembru(membru.nume) === numeNormalizat
+    )
+  ) {
+    return {
+      ok: false,
+      eroare: `Membrul „${numeCurat}” există deja în grup.`,
+    };
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      ...stare,
+      membri: [...stare.membri, { id: idCurat, nume: numeCurat }],
+    },
+  };
 }
 
 /** Șterge un membru din grup dacă nu este implicat în nicio cheltuială. */
@@ -231,9 +275,33 @@ export function stergeMembru(
   stare: StareGrup,
   membruId: string
 ): RezultatValidare<StareGrup> {
-  void stare;
-  void membruId;
-  return neimplementat("stergeMembru");
+  const membru = stare.membri.find((m) => m.id === membruId);
+  if (!membru) {
+    return {
+      ok: false,
+      eroare: "Membrul selectat nu există în grup.",
+    };
+  }
+
+  const esteImplicat = stare.cheltuieli.some(
+    (cheltuiala) =>
+      cheltuiala.platitorId === membruId ||
+      cheltuiala.beneficiariIds.includes(membruId)
+  );
+  if (esteImplicat) {
+    return {
+      ok: false,
+      eroare: `Membrul „${membru.nume}” nu poate fi șters deoarece este implicat într-o cheltuială. Eliminați mai întâi cheltuielile respective.`,
+    };
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      ...stare,
+      membri: stare.membri.filter((m) => m.id !== membruId),
+    },
+  };
 }
 
 /** Adaugă o cheltuială nouă în grup, întorcând o nouă stare imutabilă. */
