@@ -50,7 +50,7 @@ Lista de task-uri pentru implementarea specificației din [spec.md](./spec.md) c
 
 ## 3. Gestionarea cheltuielilor și împărțirea egală
 
-- [ ] **T006** *(15 min)* – [Pas roșu] Teste pentru împărțirea egală, adăugarea și ștergerea cheltuielilor
+- [x] **T006** *(15 min)* – [Pas roșu] Teste pentru împărțirea egală, adăugarea și ștergerea cheltuielilor
   - **Descriere:** Adaugă în `lib/cheltuieli.test.ts` testele pentru `imparteSumaEgal` (`0,01 lei` la 2 și 3 beneficiari, `10,00 lei` la 3 → `334, 333, 333`, `1,00 leu` la 6, distribuția restului după ordinea membrilor grupului indiferent de ordinea `beneficiariIds`, conservarea sumei, diferență `<= 1` ban, validare inputuri) și pentru `adaugaCheltuiala` / `stergeCheltuiala` (plătitor invalid, `beneficiariIds` vid/duplicate/inexistenți, sumă `<= 0`/neîntreagă, protecție overflow la totalizare, ștergere existentă/inexistentă, imutabilitate cu `Object.freeze`). **Doar testele noi trebuie să pice, din cauza funcțiilor încă neimplementate.**
   - **Fișiere:** `lib/cheltuieli.test.ts`
   - **AC-uri:** AC2, AC3, AC4, AC11

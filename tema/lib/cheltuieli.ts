@@ -313,10 +313,12 @@ export function adaugaCheltuiala(
     readonly sumaBani: Bani;
     readonly platitorId: string;
     readonly beneficiariIds: readonly string[];
-  }
+  },
+  optiuni?: { readonly limitaTotalBani?: Bani }
 ): RezultatValidare<StareGrup> {
   void stare;
   void input;
+  void optiuni;
   return neimplementat("adaugaCheltuiala");
 }
 

@@ -4,14 +4,17 @@ import {
   MAX_SUMA_BANI,
   STORAGE_VERSION,
   type StareGrup,
+  adaugaCheltuiala,
   adaugaMembru,
   adunaBaniSigur,
   creeazaStareGoala,
   esteIntregSigur,
   formateazaBani,
+  imparteSumaEgal,
   normalizeazaNumeMembru,
   parseazaSumaInBani,
   scadeBaniSigur,
+  stergeCheltuiala,
   stergeMembru,
 } from "./cheltuieli";
 
@@ -346,6 +349,328 @@ describe("Gestionarea membrilor", () => {
       });
 
       const rezultat = stergeMembru(stare, "inexistent");
+      expect(rezultat.ok).toBe(false);
+      if (!rezultat.ok) {
+        expect(rezultat.eroare.trim().length).toBeGreaterThan(0);
+      }
+    });
+  });
+});
+
+describe("Gestionarea cheltuielilor și împărțirea egală", () => {
+  describe("imparteSumaEgal", () => {
+    it("împarte 1 ban la 2 și 3 beneficiari, păstrând suma totală", () => {
+      const laDoi = imparteSumaEgal(1, ["m1", "m2"], ["m1", "m2"]);
+      expect(laDoi).toEqual({ ok: true, valoare: { m1: 1, m2: 0 } });
+
+      const laTrei = imparteSumaEgal(1, ["m1", "m2", "m3"], ["m1", "m2", "m3"]);
+      expect(laTrei).toEqual({ ok: true, valoare: { m1: 1, m2: 0, m3: 0 } });
+    });
+
+    it("împarte exact 1000 bani la 3 (334, 333, 333) și 100 bani la 6 (17, 17, 17, 17, 16, 16)", () => {
+      const zeceLei = imparteSumaEgal(1000, ["m1", "m2", "m3"], ["m1", "m2", "m3"]);
+      expect(zeceLei).toEqual({
+        ok: true,
+        valoare: { m1: 334, m2: 333, m3: 333 },
+      });
+
+      const ord = ["m1", "m2", "m3", "m4", "m5", "m6"];
+      const unLeu = imparteSumaEgal(100, ord, ord);
+      expect(unLeu).toEqual({
+        ok: true,
+        valoare: { m1: 17, m2: 17, m3: 17, m4: 17, m5: 16, m6: 16 },
+      });
+    });
+
+    it("distribuie restul după ordinea grupului, independent de ordinea bifării, și alocă 0 neparticipanților", () => {
+      const ordineGrup = ingheataRecursiv(["m1", "m2", "m3", "m4"]);
+      const beneficiariBifati = ingheataRecursiv(["m4", "m2", "m3"]);
+
+      const rezultat = imparteSumaEgal(1000, beneficiariBifati, ordineGrup);
+      expect(rezultat).toEqual({
+        ok: true,
+        valoare: {
+          m1: 0,
+          m2: 334,
+          m3: 333,
+          m4: 333,
+        },
+      });
+
+      const unBan = imparteSumaEgal(1, ["m4", "m2"], ordineGrup);
+      expect(unBan).toEqual({
+        ok: true,
+        valoare: {
+          m1: 0,
+          m2: 1,
+          m3: 0,
+          m4: 0,
+        },
+      });
+
+      if (rezultat.ok) {
+        const sumaCote = Object.values(rezultat.valoare).reduce((a, b) => a + b, 0);
+        expect(sumaCote).toBe(1000);
+      }
+    });
+
+    it("respinge sume invalide și liste de beneficiari sau ordine invalide", () => {
+      const ordine = ["m1", "m2", "m3"];
+
+      expect(imparteSumaEgal(0, ["m1"], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(-100, ["m1"], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(10.5, ["m1"], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(Number.NaN, ["m1"], ordine).ok).toBe(false);
+
+      expect(imparteSumaEgal(100, [], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(100, ["m1", "m1"], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(100, ["m1", "inexistent"], ordine).ok).toBe(false);
+      expect(imparteSumaEgal(100, ["m1"], ["m1", "m1"]).ok).toBe(false);
+    });
+  });
+
+  describe("adaugaCheltuiala", () => {
+    const stareBaza = (): StareGrup =>
+      ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [
+          { id: "m1", nume: "Ana" },
+          { id: "m2", nume: "Barbu" },
+          { id: "m3", nume: "Carmen" },
+        ],
+        cheltuieli: [],
+      });
+
+    it("adaugă imutabil o cheltuială validă și normalizează beneficiarii în ordinea grupului", () => {
+      const stare = stareBaza();
+      const input = ingheataRecursiv({
+        id: "c1",
+        descriere: "  Cină echipă  ",
+        sumaBani: 1000,
+        platitorId: "m1",
+        beneficiariIds: ["m3", "m2"],
+      });
+
+      const rezultat = adaugaCheltuiala(stare, input);
+      expect(rezultat.ok).toBe(true);
+      if (rezultat.ok) {
+        expect(rezultat.valoare).not.toBe(stare);
+        expect(rezultat.valoare.cheltuieli).not.toBe(stare.cheltuieli);
+        expect(rezultat.valoare.cheltuieli).toEqual([
+          {
+            id: "c1",
+            descriere: "Cină echipă",
+            sumaBani: 1000,
+            platitorId: "m1",
+            beneficiariIds: ["m2", "m3"],
+          },
+        ]);
+      }
+    });
+
+    it("respinge sume invalide, peste plafon, plătitor inexistent și beneficiari invalizi", () => {
+      const stare = stareBaza();
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Zero",
+          sumaBani: 0,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Negativ",
+          sumaBani: -50,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Float",
+          sumaBani: 12.5,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Peste plafon",
+          sumaBani: MAX_SUMA_BANI + 1,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Plătitor lipsă",
+          sumaBani: 100,
+          platitorId: "mx",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Fără beneficiari",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: [],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Beneficiari duplicați",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: ["m1", "m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stare, {
+          id: "c1",
+          descriere: "Beneficiar inexistent",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: ["m1", "mx"],
+        }).ok
+      ).toBe(false);
+    });
+
+    it("impune ID de cheltuială nevid și unic", () => {
+      const stareCuOCheltuiala = ingheataRecursiv<StareGrup>({
+        ...stareBaza(),
+        cheltuieli: [
+          {
+            id: "c1",
+            descriere: "Prânz",
+            sumaBani: 500,
+            platitorId: "m1",
+            beneficiariIds: ["m1", "m2"],
+          },
+        ],
+      });
+
+      expect(
+        adaugaCheltuiala(stareCuOCheltuiala, {
+          id: "",
+          descriere: "Gol",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stareCuOCheltuiala, {
+          id: "   ",
+          descriere: "Spații",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+
+      expect(
+        adaugaCheltuiala(stareCuOCheltuiala, {
+          id: "c1",
+          descriere: "Duplicat",
+          sumaBani: 100,
+          platitorId: "m1",
+          beneficiariIds: ["m1"],
+        }).ok
+      ).toBe(false);
+    });
+
+    it("protejează totalizarea împotriva depășirilor folosind sume individuale valide", () => {
+      // Folosim o limită injectată a totalului cumulat pentru a izola depășirea la totalizare
+      // fără milioane de cheltuieli și fără sume individuale invalide peste MAX_SUMA_BANI.
+      const stareLaLimita = ingheataRecursiv<StareGrup>({
+        ...stareBaza(),
+        cheltuieli: [
+          {
+            id: "c1",
+            descriere: "Cheltuială validă maximă",
+            sumaBani: MAX_SUMA_BANI,
+            platitorId: "m1",
+            beneficiariIds: ["m1", "m2"],
+          },
+        ],
+      });
+
+      const depasireTotal = adaugaCheltuiala(
+        stareLaLimita,
+        {
+          id: "c2",
+          descriere: "Un ban peste totalul sigur configurat",
+          sumaBani: 1,
+          platitorId: "m2",
+          beneficiariIds: ["m1", "m2"],
+        },
+        { limitaTotalBani: MAX_SUMA_BANI }
+      );
+
+      expect(depasireTotal.ok).toBe(false);
+      if (!depasireTotal.ok) {
+        expect(depasireTotal.eroare.trim().length).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  describe("stergeCheltuiala", () => {
+    it("șterge imutabil o cheltuială existentă și păstrează ordinea celorlalte", () => {
+      const stare = ingheataRecursiv<StareGrup>({
+        versiune: STORAGE_VERSION,
+        membri: [
+          { id: "m1", nume: "Ana" },
+          { id: "m2", nume: "Barbu" },
+        ],
+        cheltuieli: [
+          {
+            id: "c1",
+            descriere: "Cafea",
+            sumaBani: 500,
+            platitorId: "m1",
+            beneficiariIds: ["m1", "m2"],
+          },
+          {
+            id: "c2",
+            descriere: "Apă",
+            sumaBani: 300,
+            platitorId: "m2",
+            beneficiariIds: ["m1", "m2"],
+          },
+        ],
+      });
+
+      const rezultat = stergeCheltuiala(stare, "c1");
+      expect(rezultat.ok).toBe(true);
+      if (rezultat.ok) {
+        expect(rezultat.valoare).not.toBe(stare);
+        expect(rezultat.valoare.cheltuieli).not.toBe(stare.cheltuieli);
+        expect(rezultat.valoare.cheltuieli.map((c) => c.id)).toEqual(["c2"]);
+      }
+    });
+
+    it("returnează eroare explicită pentru un ID de cheltuială inexistent", () => {
+      const stare = ingheataRecursiv(creeazaStareGoala());
+      const rezultat = stergeCheltuiala(stare, "inexistent");
+
       expect(rezultat.ok).toBe(false);
       if (!rezultat.ok) {
         expect(rezultat.eroare.trim().length).toBeGreaterThan(0);
