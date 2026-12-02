@@ -2,7 +2,7 @@
 
 - Agent folosit: Antigravity CLI
 - Model: Gemini 4 Hydrogen · high
-- Perioada: 30.11.2026–01.12.2026; tema la alegere este încă în lucru
+- Perioada: 30.11.2026–02.12.2026; tema la alegere este încă în lucru
 - Repository: https://github.com/Delia777/dsaai-l1
 - Tehnologii: Next.js, React, TypeScript, CSS Modules, Vitest și localStorage
 
@@ -242,7 +242,8 @@ Tema nu a fost încă realizată.
 
 - Tema selectată: [DE ALES].
 - Folder: `tema/`.
-- Stadiu: neîncepută.
+- Început: 02.12.2026, ora 08:55
+- Final: 02.12.2026, ora 
 
 Tema va fi realizată prin fluxul spec-driven:
 AGENTS.md, specificație cu minimum 8 criterii de acceptare,
