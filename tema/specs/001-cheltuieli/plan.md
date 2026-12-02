@@ -146,7 +146,8 @@ export function adaugaCheltuiala(
     readonly sumaBani: Bani;
     readonly platitorId: string;
     readonly beneficiariIds: readonly string[];
-  }
+  },
+  optiuni?: { readonly limitaTotalBani?: Bani }
 ): RezultatValidare<StareGrup>;
 
 export function stergeCheltuiala(
@@ -218,6 +219,7 @@ export function serializeazaStare(stare: StareGrup): string;
 3. **Totalizarea cheltuielilor și a soldurilor**:
    - Atât la `adaugaCheltuiala`, cât și în `calculeazaSolduri` și `valideazaStareGrup`, toate acumulările (`totalPlatitBani`, `totalDatoratBani`, totalul general al cheltuielilor și `soldBani = totalPlatitBani - totalDatoratBani`) folosesc `adunaBaniSigur` / `scadeBaniSigur`.
    - Deoarece numărul de cheltuieli nu este limitat, plafonul individual `MAX_SUMA_BANI` nu garantează singur siguranța totalurilor; de aceea, `adaugaCheltuiala`, `calculeazaSolduri` și `valideazaStareGrup` verifică explicit fiecare acumulare cu `adunaBaniSigur` / `scadeBaniSigur`, inclusiv faptul că suma totală a cheltuielilor și fiecare sumă intermediară rămân în intervalul de întregi siguri (`Number.MIN_SAFE_INTEGER` .. `Number.MAX_SAFE_INTEGER`).
+   - Parametrul opțional `optiuni?: { readonly limitaTotalBani?: Bani }` din `adaugaCheltuiala` are valoarea implicită `Number.MAX_SAFE_INTEGER`, acceptă exclusiv un întreg sigur pozitiv (deci cel mult `Number.MAX_SAFE_INTEGER`) și nu dezactivează verificările `adunaBaniSigur`. Rolul său este să permită testarea izolată a protecției de totalizare folosind sume individuale valide (`<= MAX_SUMA_BANI`), fără a construi milioane de cheltuieli.
    - În `calculeazaTransferuriMinime`, se verifică că fiecare sold este `esteIntregSigur`, că suma tuturor soldurilor (calculată cu `adunaBaniSigur`) este exact `0`, și că toate sumele parțiale din DP rămân întregi siguri.
 
 ---

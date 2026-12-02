@@ -304,6 +304,64 @@ export function stergeMembru(
   };
 }
 
+function ordoneazaBeneficiariInGrup(
+  beneficiariIds: readonly string[],
+  ordineMembriIds: readonly string[]
+): RezultatValidare<readonly string[]> {
+  if (!Array.isArray(ordineMembriIds)) {
+    return {
+      ok: false,
+      eroare: "Lista membrilor grupului este invalidă.",
+    };
+  }
+
+  const setOrdine = new Set<string>();
+  for (const id of ordineMembriIds) {
+    if (typeof id !== "string" || id.trim().length === 0) {
+      return {
+        ok: false,
+        eroare: "Lista membrilor conține un identificator invalid.",
+      };
+    }
+    if (setOrdine.has(id)) {
+      return {
+        ok: false,
+        eroare: "Lista membrilor grupului conține identificatori duplicați.",
+      };
+    }
+    setOrdine.add(id);
+  }
+
+  if (!Array.isArray(beneficiariIds) || beneficiariIds.length === 0) {
+    return {
+      ok: false,
+      eroare: "Selectați cel puțin un beneficiar pentru cheltuială.",
+    };
+  }
+
+  const setBeneficiari = new Set<string>();
+  for (const id of beneficiariIds) {
+    if (typeof id !== "string" || !setOrdine.has(id)) {
+      return {
+        ok: false,
+        eroare: "Unul dintre beneficiarii selectați nu există în grup.",
+      };
+    }
+    if (setBeneficiari.has(id)) {
+      return {
+        ok: false,
+        eroare: "Lista beneficiarilor conține duplicate.",
+      };
+    }
+    setBeneficiari.add(id);
+  }
+
+  return {
+    ok: true,
+    valoare: ordineMembriIds.filter((id) => setBeneficiari.has(id)),
+  };
+}
+
 /** Adaugă o cheltuială nouă în grup, întorcând o nouă stare imutabilă. */
 export function adaugaCheltuiala(
   stare: StareGrup,
@@ -316,10 +374,109 @@ export function adaugaCheltuiala(
   },
   optiuni?: { readonly limitaTotalBani?: Bani }
 ): RezultatValidare<StareGrup> {
-  void stare;
-  void input;
-  void optiuni;
-  return neimplementat("adaugaCheltuiala");
+  const limitaTotalBani = optiuni?.limitaTotalBani ?? Number.MAX_SAFE_INTEGER;
+  if (!esteIntregSigur(limitaTotalBani) || limitaTotalBani <= 0) {
+    return {
+      ok: false,
+      eroare: "Limita totalului cumulat trebuie să fie un număr întreg sigur pozitiv.",
+    };
+  }
+
+  const idCurat = typeof input.id === "string" ? input.id.trim() : "";
+  if (idCurat.length === 0) {
+    return {
+      ok: false,
+      eroare: "Identificatorul cheltuielii nu poate fi gol.",
+    };
+  }
+
+  if (stare.cheltuieli.some((cheltuiala) => cheltuiala.id === idCurat)) {
+    return {
+      ok: false,
+      eroare: "Există deja o cheltuială cu acest identificator.",
+    };
+  }
+
+  if (typeof input.descriere !== "string") {
+    return {
+      ok: false,
+      eroare: "Descrierea cheltuielii trebuie să fie un text valid.",
+    };
+  }
+  const descriereCurata = input.descriere.trim();
+
+  if (!esteIntregSigur(input.sumaBani) || input.sumaBani <= 0) {
+    return {
+      ok: false,
+      eroare: "Suma cheltuielii trebuie să fie mai mare decât 0,00 lei.",
+    };
+  }
+
+  if (input.sumaBani > MAX_SUMA_BANI) {
+    return {
+      ok: false,
+      eroare: `Suma cheltuielii depășește plafonul maxim permis (${formateazaBani(MAX_SUMA_BANI)}).`,
+    };
+  }
+
+  if (!stare.membri.some((membru) => membru.id === input.platitorId)) {
+    return {
+      ok: false,
+      eroare: "Plătitorul selectat nu există în grup.",
+    };
+  }
+
+  const ordineMembriIds = stare.membri.map((membru) => membru.id);
+  const beneficiariValidati = ordoneazaBeneficiariInGrup(
+    input.beneficiariIds,
+    ordineMembriIds
+  );
+  if (!beneficiariValidati.ok) {
+    return beneficiariValidati;
+  }
+
+  let totalCumulat: Bani = 0;
+  for (const cheltuiala of stare.cheltuieli) {
+    const pas = adunaBaniSigur(totalCumulat, cheltuiala.sumaBani);
+    if (!pas.ok) {
+      return pas;
+    }
+    if (pas.valoare > limitaTotalBani) {
+      return {
+        ok: false,
+        eroare: "Totalul cheltuielilor existente depășește limita sigură permisă.",
+      };
+    }
+    totalCumulat = pas.valoare;
+  }
+
+  const totalNou = adunaBaniSigur(totalCumulat, input.sumaBani);
+  if (!totalNou.ok) {
+    return totalNou;
+  }
+  if (totalNou.valoare > limitaTotalBani) {
+    return {
+      ok: false,
+      eroare: "Adăugarea cheltuielii ar depăși limita sigură a totalului cumulat.",
+    };
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      ...stare,
+      cheltuieli: [
+        ...stare.cheltuieli,
+        {
+          id: idCurat,
+          descriere: descriereCurata,
+          sumaBani: input.sumaBani,
+          platitorId: input.platitorId,
+          beneficiariIds: beneficiariValidati.valoare,
+        },
+      ],
+    },
+  };
 }
 
 /** Șterge o cheltuială existentă din grup, întorcând o nouă stare imutabilă. */
@@ -327,9 +484,22 @@ export function stergeCheltuiala(
   stare: StareGrup,
   cheltuialaId: string
 ): RezultatValidare<StareGrup> {
-  void stare;
-  void cheltuialaId;
-  return neimplementat("stergeCheltuiala");
+  if (!stare.cheltuieli.some((cheltuiala) => cheltuiala.id === cheltuialaId)) {
+    return {
+      ok: false,
+      eroare: "Cheltuiala selectată nu există în grup.",
+    };
+  }
+
+  return {
+    ok: true,
+    valoare: {
+      ...stare,
+      cheltuieli: stare.cheltuieli.filter(
+        (cheltuiala) => cheltuiala.id !== cheltuialaId
+      ),
+    },
+  };
 }
 
 /** Împarte egal o sumă în bani între beneficiari, distribuind restul în ordinea grupului. */
@@ -338,10 +508,35 @@ export function imparteSumaEgal(
   beneficiariIds: readonly string[],
   ordineMembriIds: readonly string[]
 ): RezultatValidare<Readonly<Record<string, Bani>>> {
-  void sumaBani;
-  void beneficiariIds;
-  void ordineMembriIds;
-  return neimplementat("imparteSumaEgal");
+  if (!esteIntregSigur(sumaBani) || sumaBani <= 0) {
+    return {
+      ok: false,
+      eroare: "Suma de împărțit trebuie să fie un număr întreg sigur strict pozitiv.",
+    };
+  }
+
+  const beneficiariValidati = ordoneazaBeneficiariInGrup(
+    beneficiariIds,
+    ordineMembriIds
+  );
+  if (!beneficiariValidati.ok) {
+    return beneficiariValidati;
+  }
+
+  const beneficiariOrdonati = beneficiariValidati.valoare;
+  const k = beneficiariOrdonati.length;
+  const rest = sumaBani % k;
+  const baza = (sumaBani - rest) / k;
+
+  const cote: Record<string, Bani> = {};
+  for (const membruId of ordineMembriIds) {
+    cote[membruId] = 0;
+  }
+  for (let i = 0; i < k; i += 1) {
+    cote[beneficiariOrdonati[i]] = baza + (i < rest ? 1 : 0);
+  }
+
+  return { ok: true, valoare: cote };
 }
 
 /** Calculează soldul net pentru fiecare membru al grupului. */
